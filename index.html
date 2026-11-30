@@ -268,7 +268,7 @@ td.editable{cursor:pointer} td.editable:hover{background:#1a2338;box-shadow:inse
      packstation/transfers           → ready transfers become ledger events
    Day boundaries: calendar days (local time). Streamer rooms: day = day shift + night shift (build 3).
    ============================================================ */
-const BUILD='2026-11-30b · games have no statuses: the list can always be edited and the Sales report is always open · Games list, filters, Scanned, Prepare for export';
+const BUILD='2026-11-30c · a game can be renamed · games have no statuses: the list can always be edited and the Sales report is always open';
 /* the data moved from the calipoke-inventory project into the station database (packstation/inv) on 2026-11-25:
    one sign-in, one set of rules. The old project is kept locked as a frozen backup. */
 const STATION_CONFIG={apiKey:"AIzaSyB2I2sR9czF6F29OZMyEZubmwQGP7nWFlc",authDomain:"calipoke-packstation.firebaseapp.com",databaseURL:"https://calipoke-packstation-default-rtdb.firebaseio.com",projectId:"calipoke-packstation",storageBucket:"calipoke-packstation.firebasestorage.app",messagingSenderId:"125288117157",appId:"1:125288117157:web:461b4d553e100c07b9ae4c"};
@@ -1259,6 +1259,20 @@ const gFeeder=()=>{ const o=PLAN_LOCS.find(x=>x!==gHome()); return o&&PLAN_LOCS.
 const planPool=loc=>PLAN_LOCS.includes(loc)?PLAN_LOCS:[loc];
 const locShort=id=>({warehouse:'WH',stockroom:'SR',gamearea:'SGA',tiktok1:'TT1',ebay:'EB',whatnot:'WN',singleslab:'S&S',cardshow:'CS'})[id]||locName(id);
 function whereIs(k,exclLoc){ const w=[]; LOCS.forEach(l=>{ if(l.id===exclLoc) return; const b=balAt(l.id,k); if(b) w.push(locName(l.id)+' '+fmt(b)); }); Object.keys(SUBS).forEach(id=>{ const s=SUBS[id]; if(s.status!=='closed'&&s.items&&+s.items[fbKey(k)]) w.push('🧺 '+s.name+' '+fmt(+s.items[fbKey(k)])); }); return w; }
+/* rename a game — the date (start of the name) and the platform (end of the name) are read from it again */
+function openRenameGame(id){ const s=SUBS[id]; if(!s||isStreamer()) return;
+  const d=modal('<h2>✎ Rename the game</h2><div class="fld"><label>Game name — start with the date, end with the platform <a href="#" id="rnGuide" class="mini" style="margin-left:6px">📘 naming guide</a></label><input id="rnName" class="tinput" style="font-family:var(--body)" value="'+esc(s.name||'')+'" autocomplete="off"></div><div class="mini" id="rnInfo" style="min-height:18px"></div>'+
+    '<div class="row" style="margin-top:16px"><button class="btn primary lg" id="rnGo" style="flex:1">Save the name</button><button class="btn ghost" id="rnX">Cancel</button></div>');
+  const inp=d.querySelector('#rnName'), info=d.querySelector('#rnInfo'); const clean=()=>String(inp.value||'').replace(/\s+/g,' ').trim();
+  const upd=()=>{ const n=clean(); const t={name:n,createdAt:s.createdAt}; const dt=gameDateOf(t), pl=gamePlatformOf(t); const dup=n&&Object.keys(SUBS).some(x=>x!==id&&SUBS[x]&&SUBS[x].kind==='game'&&SUBS[x].status!=='closed'&&norm(SUBS[x].name)===norm(n));
+    info.innerHTML=!n?'<span style="color:var(--err)">Type a name</span>':(dt?'Date: <b>'+esc(dt.label)+'</b>':'<span style="color:var(--warn)">No date at the start of the name</span>')+' · '+(pl?'Platform: <b>'+esc(pl)+'</b>':'<span style="color:var(--warn)">no platform at the end of the name</span>')+(dup?' · <span style="color:var(--warn)">another open game already has this name</span>':''); };
+  inp.addEventListener('input',upd); upd(); setTimeout(()=>{ inp.focus(); inp.select(); },30);
+  d.querySelector('#rnGuide').onclick=e=>{ e.preventDefault(); openNamingGuide(); }; d.querySelector('#rnX').onclick=closeModal;
+  const go=async()=>{ const n=clean(); if(!n){ toast('Type a name','warn'); return; } if(n===s.name){ closeModal(); return; } const old=s.name||'';
+    try{ await R.child('subs/'+id+'/name').set(n); await R.child('subs/'+id+'/log').push({at:Date.now(),by:MY_NAME,text:'renamed: “'+old+'” → “'+n+'”'}); }catch(e){ toast('Not saved: '+(e.message||e),'err',5000); return; }
+    alog('game_rename',{text:'“'+old+'” → “'+n+'”',ref:id}); closeModal(); toast('Game renamed','ok'); };
+  d.querySelector('#rnGo').onclick=go; inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); go(); } });
+}
 function openPlanGame(){ if(!canPlanGame()){ toast('Games are planned in the Stockroom or the Streaming Game Area — ask the team there','warn'); return; }
   const places=PLAN_LOCS.filter(canLoc); if(!places.length){ toast('Your role has no access to the places where games are planned','warn'); return; }
   let at=(screen==='loc'&&places.includes(curLoc))?curLoc:places[0];
@@ -1294,6 +1308,7 @@ function renderGame(){
   if(st!=='closed'&&!strm) acts.push('<select class="sel" id="gmMove" style="min-width:150px"><option value="">Move whole game to…</option>'+LOCS.filter(l=>l.id!==s.at&&l.id!=='warehouse'&&l.kind!=='show').map(l=>'<option value="'+l.id+'">'+l.icon+' '+esc(l.name)+'</option>').join('')+'</select>');
   if(st!=='closed'&&s.at===gameHome(s)&&!live&&!strm) acts.push('<button class="btn sm warn" id="gmRet">↩ Return all to '+esc(locName(gameHome(s)))+'</button>');
   if(st!=='closed'&&!live&&unitsOf(items)&&!strm) acts.push('<button class="btn sm" id="gmCount" title="Count what is physically in the game and compare with the system">🔢 Count leftovers</button>');
+  if(!strm) acts.push('<button class="btn sm ghost" id="gmRename" title="Change the name of the game">✎ Rename</button>');
   if(st!=='closed'&&!strm) acts.push('<button class="btn sm" id="gmExport" '+(unitsOf(items)>0?'':'disabled')+' title="The list of the game as it must be named on the platform (s- + name): check it, change names if needed, download the CSV">📤 Prepare for export</button>');
   if(isAdmin()&&st!=='closed') acts.push('<button class="btn sm ghost" id="gmAdmAdd" title="Admin: put any product into the game as a correction">✎ Add (admin)</button>');
   if(st==='closed'&&!strm) acts.push('<button class="btn" id="gmReopen">↺ Reopen</button>');
@@ -1326,7 +1341,7 @@ function renderGame(){
   const mv=g('#gmMove'); if(mv) mv.onchange=()=>{ if(mv.value) moveSub(curGame,mv.value); };
   const rt=g('#gmRet'); if(rt) rt.onclick=()=>returnSubAll(curGame);
   const gc=g('#gmCount'); if(gc) gc.onclick=()=>openCount('sub:'+curGame,{title:'🔢 Count leftovers · '+s.name,intro:'Scan what is physically left in the game. If the count differs from the system, the difference is recorded — usually a sale that was not scanned.'});
-  const ga=g('#gmAdmAdd'); if(ga) ga.onclick=()=>openAddItem('sub:'+curGame); { const gx=g('#gmExport'); if(gx) gx.onclick=()=>openExport(curGame); }
+  const ga=g('#gmAdmAdd'); if(ga) ga.onclick=()=>openAddItem('sub:'+curGame); { const gx=g('#gmExport'); if(gx) gx.onclick=()=>openExport(curGame); const gr=g('#gmRename'); if(gr) gr.onclick=()=>openRenameGame(curGame); }
   g('#gmHist').onclick=()=>openSubHistory(curGame); { const ro=g('#gmReopen'); if(ro) ro.onclick=()=>openReopen(curGame); } { const gd=g('#gmDel'); if(gd) gd.onclick=()=>askDeleteSubs([curGame],()=>{ if(gmBackTo==='games') openGames(); else if(curLoc){ show('loc'); lcTab='subs'; renderLoc(); } else goMenu(); }); }
   $$('#gmTabs [data-gt]').forEach(b=>b.onclick=()=>{ gmTab=b.dataset.gt; renderGame(); });
   const fq=$('#gmQ'); fq.addEventListener('input',()=>{ gmQ=fq.value; const p=fq.selectionStart; renderGame(); const n=$('#gmQ'); n.focus(); try{ n.setSelectionRange(p,p); }catch(e){} });
@@ -1739,7 +1754,7 @@ async function grSetBundle(bid,val){ const s=SUBS[curGame]; if(!s||grBusy) retur
 function renderGameReport(s,st){ const sid='sub:'+curGame; const items=s.items||{}, sold=s.sold||{}, bundles=s.bundles||{}, scanned=s.scanned||{}, scB=s.scannedBundles||{};
   const scCell=(sc,so,what)=>{ const c=sc===so?(so>0?'var(--ok)':'var(--faint)'):sc<so?'var(--warn)':'var(--err)'; const t=sc===so?(so>0?'Everything sold is scanned':''):sc<so?fmt(so-sc)+' sold '+what+' not scanned by the packers yet':fmt(sc-so)+' more scanned than the report says was sold'; return '<td class="num" title="'+t+'"><b style="color:'+c+'">'+fmt(sc)+'</b>'+(sc!==so?'<div class="mini" style="color:'+c+'">'+(sc<so?'−'+fmt(so-sc):'+'+fmt(sc-so))+'</div>':'')+'</td>'; }; const started=unitsOf(s.start||{})>0; const start=started?s.start:items; const live=st==='live', closed=st==='closed'; const H=gameHome(s), HN=esc(locName(H));
   $('#gmTitle').textContent='🎲 '+s.name; const gs=$('#gmStat'); gs.className='gstat '+st; gs.textContent=st;
-  $('#gmActs').innerHTML=(closed&&!isStreamer()?'<button class="btn" id="gmReopen">↺ Reopen</button>':'')+(!closed&&!isStreamer()?'<button class="btn sm" id="gmExport" '+(unitsOf(s.items||{})>0?'':'disabled')+' title="The list of the game as it must be named on the platform (s- + name)">📤 Prepare for export</button>':'')+'<button class="btn ghost sm" id="gmHist">🕘</button>'+(isAdmin()?'<button class="btn ghost sm" id="gmDel" title="Delete the game completely" style="color:var(--err)">🗑</button>':''); { const ro=$('#gmReopen'); if(ro) ro.onclick=()=>openReopen(curGame); } { const gd=$('#gmDel'); if(gd) gd.onclick=()=>askDeleteSubs([curGame],()=>{ if(gmBackTo==='games') openGames(); else if(curLoc){ show('loc'); lcTab='subs'; renderLoc(); } else goMenu(); }); }
+  $('#gmActs').innerHTML=(closed&&!isStreamer()?'<button class="btn" id="gmReopen">↺ Reopen</button>':'')+(!closed&&!isStreamer()?'<button class="btn sm" id="gmExport" '+(unitsOf(s.items||{})>0?'':'disabled')+' title="The list of the game as it must be named on the platform (s- + name)">📤 Prepare for export</button>':'')+(!isStreamer()?'<button class="btn sm ghost" id="gmRename" title="Change the name of the game">✎ Rename</button>':'')+'<button class="btn ghost sm" id="gmHist">🕘</button>'+(isAdmin()?'<button class="btn ghost sm" id="gmDel" title="Delete the game completely" style="color:var(--err)">🗑</button>':''); { const ro=$('#gmReopen'); if(ro) ro.onclick=()=>openReopen(curGame); } { const gd=$('#gmDel'); if(gd) gd.onclick=()=>askDeleteSubs([curGame],()=>{ if(gmBackTo==='games') openGames(); else if(curLoc){ show('loc'); lcTab='subs'; renderLoc(); } else goMenu(); }); }
   const keys=Object.keys(Object.assign({},start,items,sold,scanned)).filter(k=>+start[k]||+items[k]||+sold[k]||+scanned[k]).sort((a,b)=>itemInfo(a).name.localeCompare(itemInfo(b).name)); const resv=bundleReserved(s);
   const left=unitsOf(items); const q=norm(gmQ);
   const lastCount=countsOf(sid)[0];
@@ -1756,7 +1771,7 @@ function renderGameReport(s,st){ const sid='sub:'+curGame; const items=s.items||
   $('#gmBody').innerHTML=kv+tools+'<div class="row"><div class="seg" id="gmTabs"><button data-gt="sell">🧩 Bundles & singles</button><button data-gt="all">📋 All prepared</button><button data-gt="report" class="on">📊 Sales report</button></div><input id="gmQ" class="tinput" style="max-width:300px" placeholder="Filter the list…" value="'+esc(gmQ)+'" autocomplete="off"><span class="mini">'+keys.length+' product(s)'+(bl.length?' · '+Object.keys(bundles).length+' bundle(s)':'')+'</span></div>'+
     '<div class="tscroll" style="max-height:none;margin-top:10px"><table id="grTbl"><thead><tr><th>Product</th><th class="num">'+(started?'Start':'Prepared')+'</th><th class="num" title="From the sales reports loaded in LIVE STREAM PICK &amp; PACK">Sold</th><th class="num" title="Units of this product sold inside bundles">Sold in bundles</th><th class="num" title="Scanned by the packers in LIVE STREAM PICK &amp; PACK (singles + inside bundles). Compared with Sold.">Scanned</th><th class="num">Left</th><th></th></tr></thead><tbody>'+bl.join('')+(rows.length?rows.join(''):'<tr><td colspan="7"><div class="empty" style="padding:18px">'+(keys.length?'Nothing matches the filter.':'The game is empty.')+'</div></td></tr>')+'</tbody></table></div>';
   $$('#grTbl td img').forEach(i=>{ i.style.width='40px'; i.style.height='40px'; i.style.borderRadius='8px'; i.style.objectFit='cover'; });
-  $('#gmHist').onclick=()=>openSubHistory(curGame); { const gx=$('#gmExport'); if(gx) gx.onclick=()=>openExport(curGame); }
+  $('#gmHist').onclick=()=>openSubHistory(curGame); { const gx=$('#gmExport'); if(gx) gx.onclick=()=>openExport(curGame); const gr=$('#gmRename'); if(gr) gr.onclick=()=>openRenameGame(curGame); }
   $$('#gmTabs [data-gt]').forEach(b=>b.onclick=()=>{ gmTab=b.dataset.gt; renderGame(); });
   const fq=$('#gmQ'); fq.addEventListener('input',()=>{ gmQ=fq.value; const p=fq.selectionStart; renderGame(); const n=$('#gmQ'); n.focus(); try{ n.setSelectionRange(p,p); }catch(e){} });
   const wire=(sel,fn,attr)=>$$('#grTbl '+sel).forEach(i=>{ i.addEventListener('change',()=>fn(i.dataset[attr],i.value)); i.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); i.blur(); } }); i.addEventListener('focus',()=>i.select()); });
