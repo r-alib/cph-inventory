@@ -133,7 +133,7 @@ td.editable{cursor:pointer} td.editable:hover{background:#1a2338;box-shadow:inse
 .ltag{display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.06em;padding:1px 6px;border-radius:5px;vertical-align:middle;margin-left:4px;background:var(--raised);color:var(--muted);border:1px solid var(--border)} .ltag.eng{color:#7FB4F2;border-color:#2b4d73} .ltag.jpn{color:#F28B9B;border-color:#6b2f3a} .ltag.chn{color:#F2C15F;border-color:#6b5420}
 .thumb{width:34px;height:34px;border-radius:7px;object-fit:cover;background:var(--raised);border:1px solid var(--border);cursor:zoom-in;display:block} td .thumb{margin:-4px 0}
 .gstat{font-size:11px;font-weight:700;padding:3px 9px;border-radius:7px;letter-spacing:.06em;text-transform:uppercase}
-.gstat.planning{background:#15233a;color:var(--info)} .gstat.ready{background:#13301f;color:var(--ok)} .gstat.live{background:#2a1116;color:var(--err);animation:pulse 1.4s infinite} .gstat.ended{background:var(--raised);color:var(--muted)} .gstat.closed{background:var(--raised);color:var(--faint)}
+.gstat.open{display:none} .gstat.planning{background:#15233a;color:var(--info)} .gstat.ready{background:#13301f;color:var(--ok)} .gstat.live{background:#2a1116;color:var(--err);animation:pulse 1.4s infinite} .gstat.ended{background:var(--raised);color:var(--muted)} .gstat.closed{background:var(--raised);color:var(--faint)}
 @keyframes pulse{50%{opacity:.55}}
 .bcard{background:var(--panel);border:1px solid #3a2d5c;border-radius:var(--r-sm);padding:11px 13px;display:flex;gap:12px;align-items:center;flex-wrap:wrap} .bcard .bn{font-family:var(--disp);font-weight:700;font-size:15px;color:var(--sub)} .bcard .bc{font-size:12.5px;color:var(--muted);flex:1;min-width:200px}
 .irow .q3{display:flex;gap:10px;font-family:var(--mono);font-size:12px;color:var(--muted)} .irow .q3 b{display:block;font-size:17px;color:var(--ink)}
@@ -268,7 +268,7 @@ td.editable{cursor:pointer} td.editable:hover{background:#1a2338;box-shadow:inse
      packstation/transfers           → ready transfers become ledger events
    Day boundaries: calendar days (local time). Streamer rooms: day = day shift + night shift (build 3).
    ============================================================ */
-const BUILD='2026-11-30a · Games list with sort and filters · left column scrolls · Sales report: Sold from reports + Scanned · Prepare for export';
+const BUILD='2026-11-30b · games have no statuses: the list can always be edited and the Sales report is always open · Games list, filters, Scanned, Prepare for export';
 /* the data moved from the calipoke-inventory project into the station database (packstation/inv) on 2026-11-25:
    one sign-in, one set of rules. The old project is kept locked as a frozen backup. */
 const STATION_CONFIG={apiKey:"AIzaSyB2I2sR9czF6F29OZMyEZubmwQGP7nWFlc",authDomain:"calipoke-packstation.firebaseapp.com",databaseURL:"https://calipoke-packstation-default-rtdb.firebaseio.com",projectId:"calipoke-packstation",storageBucket:"calipoke-packstation.firebasestorage.app",messagingSenderId:"125288117157",appId:"1:125288117157:web:461b4d553e100c07b9ae4c"};
@@ -446,6 +446,7 @@ async function postEvent(ev){
   else await R.child('ledger').push(rec);
   if(rec.from) await bump(rec.from,rec.item,-rec.qty);
   if(rec.to) await bump(rec.to,rec.item,+rec.qty);
+  if(rec.to&&isSub(rec.to)&&(rec.kind==='sub'||rec.kind==='transfer')){ const g=subOf(rec.to); if(g&&g.kind==='game'&&g.status!=='closed'&&unitsOf(g.start||{})>0){ try{ await R.child('subs/'+rec.to.slice(4)+'/start/'+fbKey(rec.item)).transaction(c=>(+c||0)+rec.qty); }catch(e){} } }   /* a product added to a game whose Sales report is already running counts as part of what the game started with */
   return true;
 }
 /* ---- one-time repair: the Stockroom count of 11/17/2026 was applied twice ----
@@ -1235,7 +1236,9 @@ let curGame=null, gmBackTo='menu', gmQ='', gmTab='sell';
 /* units of each item reserved inside prepared bundles (count × per bundle) */
 function bundleReserved(s){ const r={}; const bl=s.bundles||{}; for(const bid in bl){ const b=bl[bid]; const c=+b.count||0; for(const k in (b.items||{})) r[k]=(r[k]||0)+c*(+b.items[k]||1); } return r; }
 function freeOf(s,k){ return (+((s.items||{})[k])||0)-(bundleReserved(s)[k]||0); }
-const gameStatus=s=>s.status==='open'?'planning':(s.status||'planning');
+/* games have no stages any more (planning / ready / live / ended are gone): a game is open until it is returned and closed.
+   Old records keep their old status word in the database — it is simply not used. */
+const gameStatus=s=>(s&&s.status==='closed')?'closed':'open';
 const PLAN_LOCS=['stockroom','gamearea'];                       // places where a game can be planned and built
 const gameHome=s=>(s&&s.home&&LOC_BY_ID[s.home])?s.home:'stockroom';   // the place a game takes its products from and returns them to
 const gHome=()=>gameHome(SUBS[curGame]);
@@ -1259,7 +1262,7 @@ function whereIs(k,exclLoc){ const w=[]; LOCS.forEach(l=>{ if(l.id===exclLoc) re
 function openPlanGame(){ if(!canPlanGame()){ toast('Games are planned in the Stockroom or the Streaming Game Area — ask the team there','warn'); return; }
   const places=PLAN_LOCS.filter(canLoc); if(!places.length){ toast('Your role has no access to the places where games are planned','warn'); return; }
   let at=(screen==='loc'&&places.includes(curLoc))?curLoc:places[0];
-  const d=modal('<h2>🎲 Plan a game</h2><p class="sub" style="font-size:13px">The game is built from the products that are ready in the place you choose. When the list is done, mark it ready and move it whole to the streamer\'s room.</p>'+
+  const d=modal('<h2>🎲 Plan a game</h2><p class="sub" style="font-size:13px">The game is built from the products that are ready in the place you choose. The list can be changed at any time; the game is moved whole to the streamer\'s room.</p>'+
     '<div class="fld"><label>Build it in</label><div class="chipsel" id="pgAt"></div></div>'+
     '<div class="fld"><label>Game name — start with the date <a href="#" id="pgGuide" class="mini" style="margin-left:6px">📘 naming guide</a></label><input id="pgName" class="tinput" style="font-family:var(--body)" value="'+todayMD()+' " placeholder="e.g. '+todayMD()+' Koi Bag Game · TT1"></div>'+
     '<div class="row" style="margin-top:16px"><button class="btn primary lg" id="pgGo" style="flex:1">Create & build the list</button><button class="btn ghost" id="pgX">Cancel</button></div>');
@@ -1280,7 +1283,7 @@ function renderGame(){
   const s=SUBS[curGame]; if(!s){ goMenu(); return; } const st=gameStatus(s); const sid='sub:'+curGame;
   if(gmTab==='report'&&(isStreamer()||st==='planning')) gmTab='sell';
   if(gmTab==='report'){ renderGameReport(s,st); return; }
-  const items=s.items||{}, start=s.start||{}, sold=s.sold||{}, bundles=s.bundles||{}; const edit=(st==='planning'||(st==='ready'&&s.editing))&&!isStreamer(); const live=st==='live'; const strm=isStreamer();
+  const items=s.items||{}, start=s.start||{}, sold=s.sold||{}, bundles=s.bundles||{}; const edit=st!=='closed'&&!isStreamer(); const live=st==='live'; const strm=isStreamer();
   $('#gmTitle').textContent='🎲 '+s.name; const gs=$('#gmStat'); gs.className='gstat '+st; gs.textContent=st;
   const inStream=(LOC_BY_ID[s.at]||{}).kind==='stream';
   const acts=[];
@@ -1299,7 +1302,7 @@ function renderGame(){
   $('#gmActs').innerHTML=acts.join('');
   const keys=Object.keys(items).filter(k=>+items[k]||start[k]||sold[k]).sort((a,b)=>itemInfo(a).name.localeCompare(itemInfo(b).name)); const q=norm(gmQ);
   const HN=esc(locName(gameHome(s)));
-  const hint=st==='planning'?'Build the list from '+(gFeeder()?'the Stockroom and the Streaming Game Area — the list shows how many are in each, so you know where to take it from':HN)+': scan or type a product. Open boxes into packs, group products into bundles.':st==='ready'?(s.editing?'Editing the list.':'List is ready. Move the game to the streamer\'s room — the streamer presses Start game there.'):live?'Selling: scan or type a product or a bundle. Leftovers stay in the game.':st==='ended'?'Game ended — leftovers are fixed in the game. Count them if needed, then move the game whole to another room or back to '+HN+' (Return all puts leftovers on the shelf).':'Closed — kept in history.';
+  const hint=st==='open'?'Add products from '+(gFeeder()?'the Stockroom and the Streaming Game Area — the list shows how many are in each, so you know where to take it from':HN)+': scan or type a product. Open boxes into packs, group products into bundles. The list can be changed at any time; what was sold is on the Sales report tab.':st==='ready'?(s.editing?'Editing the list.':'List is ready. Move the game to the streamer\'s room — the streamer presses Start game there.'):live?'Selling: scan or type a product or a bundle. Leftovers stay in the game.':st==='ended'?'Game ended — leftovers are fixed in the game. Count them if needed, then move the game whole to another room or back to '+HN+' (Return all puts leftovers on the shelf).':'Closed — kept in history.';
   const kv='<div class="kvs">'+(start&&unitsOf(start)?'<div class="kv"><div class="n">'+fmt(unitsOf(start))+'</div><div class="l">start</div></div><div class="kv ok"><div class="n">'+fmt(unitsOf(sold))+'</div><div class="l">sold</div></div>':'')+'<div class="kv"><div class="n">'+fmt(unitsOf(items))+'</div><div class="l">'+(start&&unitsOf(start)?'left':'units in the game')+'</div></div><div class="kv"><div class="n">'+Object.keys(bundles).length+'</div><div class="l">bundles</div></div><div class="kv"><div class="n" style="font-size:16px">'+esc(locName(s.at))+'</div><div class="l">now in</div></div></div>';
   const scan=(edit||live)?'<div class="scanwrap"><div class="scanhead"><span class="mode'+(live?'':' label')+'">'+(live?'💲 Selling':'＋ Adding from '+HN)+'</span><span class="mini">'+esc(hint)+'</span></div><div class="scanrow" style="position:relative"><input id="gmScan" autocomplete="off" placeholder="'+(live?'Scan or type a product or bundle…':'Scan or type a product…')+'"><button class="btn" id="gmCam">📷</button>'+(edit?'<button class="btn" id="gmNewBundle">🧩 Add bundle</button>':'')+'<div class="sugg hide" id="gmSugg"></div></div></div>':'<div class="note info" style="margin-bottom:12px">'+esc(hint)+'</div>';
   const resv=bundleReserved(s); const all=gmTab==='all';
