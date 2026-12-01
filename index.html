@@ -268,7 +268,7 @@ td.editable{cursor:pointer} td.editable:hover{background:#1a2338;box-shadow:inse
      packstation/transfers           → ready transfers become ledger events
    Day boundaries: calendar days (local time). Streamer rooms: day = day shift + night shift (build 3).
    ============================================================ */
-const BUILD='2026-11-30c · a game can be renamed · games have no statuses: the list can always be edited and the Sales report is always open';
+const BUILD='2026-11-30d · variations: added to a game from the Default stock, chosen after a barcode scan, named “s-name - variation” in the export · rename a game';
 /* the data moved from the calipoke-inventory project into the station database (packstation/inv) on 2026-11-25:
    one sign-in, one set of rules. The old project is kept locked as a frozen backup. */
 const STATION_CONFIG={apiKey:"AIzaSyB2I2sR9czF6F29OZMyEZubmwQGP7nWFlc",authDomain:"calipoke-packstation.firebaseapp.com",databaseURL:"https://calipoke-packstation-default-rtdb.firebaseio.com",projectId:"calipoke-packstation",storageBucket:"calipoke-packstation.firebasestorage.app",messagingSenderId:"125288117157",appId:"1:125288117157:web:461b4d553e100c07b9ae4c"};
@@ -1353,7 +1353,8 @@ function renderGame(){
   const sc=$('#gmScan'), sg=$('#gmSugg'); if(!sc) return;
   const pick=(kind,k)=>{ sc.value=''; sg.classList.add('hide'); if(kind==='bundle') askSellBundle(k); else if(live) askSell(k); else askAdd(k); };
   const candidates=v=>{ const out=[]; if(live){ const nv=norm(v); Object.keys(bundles).forEach(bid=>{ if(norm(bundles[bid].name).includes(nv)) out.push({kind:'bundle',k:bid,name:bundles[bid].name,sub:'bundle',here:''}); }); (BC[nv]||[]).forEach(k=>{ if(items[fbKey(k)]) out.push({kind:'item',k:fbKey(k),name:itemInfo(k).name,type:itemInfo(k).type,sub:varOf(itemInfo(k).variation),here:'left '+fmt(items[fbKey(k)]),img:itemInfo(k).image}); }); keys.forEach(k=>{ if(out.some(o=>o.k===k)) return; const it=itemInfo(k); if(norm(it.name).includes(nv)||norm(it.variation).includes(nv)) out.push({kind:'item',k,name:it.name,type:it.type,sub:varOf(it.variation),here:'left '+fmt(items[k]||0),img:it.image}); }); return out.slice(0,14); }
-    const fd=gFeeder(); return searchProducts(v,14).map(p=>{ const r=Math.max(0,readyInStockroom(p.ikey)), r2=fd?Math.max(0,readyAt(fd,p.ikey)):0; return {kind:'item',k:p.ikey,name:p.name,type:p.type,sub:varOf(p.variation),here:(fd?[[gHome(),r],[fd,r2]].filter(x=>x[1]>0).map(x=>locShort(x[0])+' '+fmt(x[1])).join(' · '):(r>0?'ready '+fmt(r):''))||'not available',ok:r>0||r2>0,img:p.image}; }); };
+    const fd=gFeeder(); let list=searchProducts(v,14); const sb=BC[norm(v)]||[]; if(sb.length){ const vs=variantsOf(sb).map(x=>INV[x]); list=vs.concat(list.filter(p=>!vs.includes(p))); }   /* a barcode shows every variation of its product */
+    return list.map(p=>{ const a=readyWithDefault(gHome(),p.ikey), b=fd?readyWithDefault(fd,p.ikey):{own:0,via:0,ready:0}; const via=a.via+b.via; const r=a.own, r2=b.own; const txt=(fd?[[gHome(),r],[fd,r2]].filter(x=>x[1]>0).map(x=>locShort(x[0])+' '+fmt(x[1])).join(' · '):(r>0?'ready '+fmt(r):'')); return {kind:'item',k:p.ikey,name:p.name,type:p.type,sub:varOf(p.variation),here:(txt+(via?(txt?' · ':'')+'from Default '+fmt(via):''))||'not available',ok:a.ready>0||b.ready>0,img:p.image}; }); };
   const sugg=()=>{ const v=sc.value.trim(); if(!v){ sg.classList.add('hide'); return; } const rows=candidates(v); if(!rows.length){ sg.classList.add('hide'); return; }
     sg.innerHTML=rows.map((r,i)=>'<button class="mpick" data-i="'+i+'">'+(r.kind==='bundle'?'<div style="width:44px;height:44px;border-radius:8px;background:#231a3a;display:grid;place-items:center;font-size:22px">🧩</div>':img(r.img))+'<div><div class="pn">'+esc(r.name)+'</div><div class="pv">'+esc(r.sub)+'</div></div><span class="pt'+(r.ok||live?' here':'')+'"'+(r.ok===false?' style="color:var(--err)"':'')+'>'+esc(r.here)+'</span></button>').join(''); sg.classList.remove('hide');
     sg.querySelectorAll('.mpick').forEach(b=>b.onmousedown=e=>{ e.preventDefault(); const r=rows[+b.dataset.i]; pick(r.kind,r.k); }); };
@@ -1362,13 +1363,29 @@ function renderGame(){
     { const gb=Object.keys(bundles).find(bid=>bundles[bid].bc&&String(bundles[bid].bc)===v); const df=bdefByCode(v);
       if(gb){ sc.value=''; sg.classList.add('hide'); if(live) askSellBundle(gb); else editBundle(gb); return; }
       if(df){ sc.value=''; sg.classList.add('hide'); if(live){ beep('err'); toast('The bundle “'+df.name+'” is not in this game','err',3500); } else editBundle(null,null,df); return; } }
-    const rows=candidates(v); const bk=BC[norm(v)]||[]; if(bk.length){ const r=rows.find(x=>x.kind==='item'&&(x.k===bk[0]||x.k===fbKey(bk[0]))); if(r){ pick('item',r.k); return; } if(live){ beep('err'); toast('This product is not in the game','err'); return; } pick('item',bk[0]); return; } if(rows.length===1){ pick(rows[0].kind,rows[0].k); return; } if(!rows.length){ beep('warn'); toast('Nothing matches "'+v+'"','warn'); } });
+    const rows=candidates(v); const bk=BC[norm(v)]||[]; if(bk.length){ if(!live){ const vs=variantsOf(bk); if(vs.length>1){ sc.value=''; sg.classList.add('hide'); chooseVariant(vs); return; } } const r=rows.find(x=>x.kind==='item'&&(x.k===bk[0]||x.k===fbKey(bk[0]))); if(r){ pick('item',r.k); return; } if(live){ beep('err'); toast('This product is not in the game','err'); return; } pick('item',bk[0]); return; } if(rows.length===1){ pick(rows[0].kind,rows[0].k); return; } if(!rows.length){ beep('warn'); toast('Nothing matches "'+v+'"','warn'); } });
   $('#gmCam').onclick=()=>openCam(code=>{ sc.value=code; sc.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'})); });
   setTimeout(()=>{ if(document.activeElement!==$('#gmQ')) sc.focus(); },60);
 }
+/* ---- variations in a game ----
+   A variation that is a kind of the same unit (Espeon Ex, Umbreon Ex…) can be added to a game even when the count
+   holds it only as Default: the missing units are re-labelled Default → the variation in the place they are taken
+   from (two correction records), so Default goes down by exactly what was added.
+   Pack sizes (Case, Case of 6, 3 pc, 2 pack…) are different units and never borrow from Default. */
+const VAR_SIZE=/^(case|case\s+of\s+\d+|\d+\s*(pc|pcs|pack|packs|ct|count))$/i;
+function defaultKeyOf(k){ const it=itemInfo(k); const va=varOf(it.variation); if(!va||VAR_SIZE.test(String(va).trim())||it.tmp) return null; const n=norm(it.name); for(const x in INV){ if(norm(INV[x].name)===n&&!varOf(INV[x].variation)) return x; } return null; }
+function variantsOf(keys){ const names=new Set(keys.map(k=>norm(itemInfo(k).name))); return Object.keys(INV).filter(x=>names.has(norm(INV[x].name))).sort((a,b)=>(varOf(INV[a].variation)?1:0)-(varOf(INV[b].variation)?1:0)||String(INV[a].variation).localeCompare(String(INV[b].variation))); }
+const readyWithDefault=(loc,k)=>{ const own=Math.max(0,readyAt(loc,k)); const dk=defaultKeyOf(k); const via=dk?Math.max(0,readyAt(loc,dk)):0; return {own,via,ready:own+via,dk}; };
+/* a scanned barcode that belongs to a product with several variations: the person chooses which one goes into the game */
+function chooseVariant(keys){ const fd=gFeeder(), H=gHome(); const rows=keys.map(k=>{ const it=INV[k]; const a=readyWithDefault(H,k), b=fd?readyWithDefault(fd,k):{own:0,via:0,ready:0}; return {k,it,own:a.own+b.own,via:a.via+b.via,ready:a.ready+b.ready}; });
+  const d=modal('<h2>Which variation?</h2><p class="sub" style="font-size:13px;margin:0 0 10px">This barcode belongs to a product with several variations — choose the one that goes into the game.</p><div id="cvList" style="display:flex;flex-direction:column;gap:6px;max-height:56vh;overflow:auto">'+
+    rows.map((r,i)=>'<button class="mpick" data-cv="'+i+'" style="width:100%">'+img(r.it.image)+'<div><div class="pn">'+esc(r.it.name)+'</div><div class="pv"><b>'+esc(varOf(r.it.variation)||'Default')+'</b></div></div><span class="pt'+(r.ready>0?' here':'')+'"'+(r.ready>0?'':' style="color:var(--err)"')+'>'+(r.ready>0?'ready '+fmt(r.own)+(r.via?' · + '+fmt(r.via)+' from Default':''):'not available')+'</span></button>').join('')+
+    '</div><div class="row" style="margin-top:14px"><div class="spacer"></div><button class="btn ghost" id="cvX">Cancel</button></div>');
+  d.querySelector('#cvX').onclick=closeModal; d.querySelectorAll('[data-cv]').forEach(b=>b.onclick=()=>{ const r=rows[+b.dataset.cv]; closeModal(); askAdd(r.k); }); beep('warn'); }
 /* ---- add a product from the Stockroom (availability gate) ---- */
 function askAdd(k){ const H=gHome(), HN=esc(locName(H)); const it=itemInfo(k); const fd=gFeeder();
-  const srcs=[{loc:H,ready:Math.max(0,readyAt(H,k)),have:balAt(H,k)}]; if(fd) srcs.push({loc:fd,ready:Math.max(0,readyAt(fd,k)),have:balAt(fd,k)});
+  const mk=loc=>{ const r=readyWithDefault(loc,k); return {loc,ready:r.ready,own:r.own,via:r.via,have:balAt(loc,k)+(r.dk?balAt(loc,r.dk):0)}; }; const dk=defaultKeyOf(k);
+  const srcs=[mk(H)]; if(fd) srcs.push(mk(fd));
   const resOf=x=>Math.max(0,x.have-x.ready);
   if(!srcs.some(x=>x.ready>0)){ const w=whereIs(k,H); beep('err'); const held=srcs.filter(x=>x.have>0);
     modal('<h2 style="color:var(--err)">Not available'+(fd?'':' in '+HN)+'</h2><div class="pcard">'+img(it.image)+'<div><div class="cn">'+nm(it)+'</div><div class="cv">'+esc(varOf(it.variation))+'</div></div></div>'+
@@ -1380,7 +1397,7 @@ function askAdd(k){ const H=gHome(), HN=esc(locName(H)); const it=itemInfo(k); c
     '<input id="gaQ" class="bigqty" type="number" min="1" value="1"><div class="row"><button class="btn sm" data-q="6">+6</button><button class="btn sm" data-q="12">+12</button><button class="btn sm" data-q="24">+24</button><button class="btn sm ghost" id="gaAll"></button></div><button class="btn primary lg" id="gaOk" style="width:100%;margin-top:12px"></button>');
   const inp=d.querySelector('#gaQ');
   const draw=()=>{ const far=src.loc!==H; inp.max=src.ready; if(int(inp.value)>src.ready) inp.value=src.ready;
-    d.querySelector('#gaInfo').innerHTML='Ready in '+esc(locName(src.loc))+': <b style="color:var(--ok)">'+fmt(src.ready)+'</b>'+(resOf(src)?' · asked for by transfers '+fmt(resOf(src)):'');
+    d.querySelector('#gaInfo').innerHTML='Ready in '+esc(locName(src.loc))+': <b style="color:var(--ok)">'+fmt(src.ready)+'</b>'+(src.via?' <span style="color:var(--warn)">('+fmt(src.own)+' as '+esc(varOf(it.variation))+' + '+fmt(src.via)+' counted as Default — they will be taken off Default)</span>':'')+(resOf(src)?' · asked for by transfers '+fmt(resOf(src)):'');
     d.querySelector('#gaAll').textContent='All ('+fmt(src.ready)+')'; d.querySelector('#gaOk').textContent='＋ Add from '+locName(src.loc);
     const host=d.querySelector('#gaSrc'); if(host){ host.innerHTML=srcs.map((x,i)=>'<button class="chip'+(x===src?' on':'')+'" data-src="'+i+'" '+(x.ready>0?'':'disabled style="opacity:.45"')+'>'+LOC_BY_ID[x.loc].icon+' '+esc(locName(x.loc))+' · <b>'+fmt(x.ready)+'</b>'+'</button>').join('');
       host.querySelectorAll('[data-src]').forEach(b=>b.onclick=()=>{ const x=srcs[+b.dataset.src]; if(x.ready>0){ src=x; draw(); inp.focus(); } }); } };
@@ -1389,7 +1406,10 @@ function askAdd(k){ const H=gHome(), HN=esc(locName(H)); const it=itemInfo(k); c
   let busy=false;
   const ok=async()=>{ if(busy) return; const n=int(inp.value); if(n<1) return; if(n>src.ready){ toast('Only '+fmt(src.ready)+' ready in '+locName(src.loc),'err'); return; } busy=true; d.querySelector('#gaOk').disabled=true;
     /* from the Stockroom: first a transfer into the place the game is built in, then into the game — both stay in the history */
-    await postEvent({item:k,qty:n,from:src.loc,to:'sub:'+curGame,kind:'sub',note:'game · '+SUBS[curGame].name}); beep('ok'); closeModal(); toast('＋ '+n+' × '+it.name+' · from '+locName(src.loc),'ok',2200); };
+    const own=Math.max(0,readyAt(src.loc,k)); const conv=Math.max(0,n-own);          /* units the count holds as Default: re-labelled to this variation first */
+    if(conv>0&&dk){ if(conv>Math.max(0,readyAt(src.loc,dk))){ toast('Not enough Default left in '+locName(src.loc),'err'); busy=false; d.querySelector('#gaOk').disabled=false; return; }
+      const vn='variation: Default → '+varOf(it.variation)+' · game · '+SUBS[curGame].name; await postEvent({item:dk,qty:conv,from:src.loc,to:null,kind:'adjust',note:vn}); await postEvent({item:INV_FB[fbKey(k)]||k,qty:conv,from:null,to:src.loc,kind:'adjust',note:vn}); }
+    await postEvent({item:k,qty:n,from:src.loc,to:'sub:'+curGame,kind:'sub',note:'game · '+SUBS[curGame].name}); beep('ok'); closeModal(); toast('＋ '+n+' × '+it.name+(varOf(it.variation)?' · '+varOf(it.variation):'')+' · from '+locName(src.loc)+(conv>0?' · '+conv+' taken off Default':''),'ok',conv>0?3600:2200); };
   d.querySelector('#gaOk').onclick=ok; inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); ok(); } }); setTimeout(()=>{ inp.focus(); inp.select(); },50); }
 function askRemove(k){ const H=gHome(), HN=esc(locName(H)); const s=SUBS[curGame]; const it=itemInfo(k); const have=freeOf(s,k); if(have<=0){ toast('Everything is inside bundles — edit the bundle first','warn'); return; }
   const d=modal('<h2>Return to '+HN+'</h2><div class="pcard">'+img(it.image)+'<div><div class="cn">'+nm(it)+'</div><div class="cv">In the game: <b style="color:var(--ink)">'+fmt(have)+'</b></div></div></div><input id="grQ" class="bigqty" type="number" min="1" max="'+have+'" value="'+have+'"><button class="btn primary lg" id="grOk" style="width:100%;margin-top:12px">↩ Return</button>');
@@ -1688,13 +1708,15 @@ function renderGames(){ const body=$('#gsBody'); if(!body) return;
    so the changed name is recognised by itself. The newest name of a product is offered again
    the next time that product is exported in another game.
    ============================================================ */
-function exportMemory(){ const mem={}; for(const id in SUBS){ const ex=SUBS[id]&&SUBS[id].export; if(!ex||!ex.lines) continue; for(const lk in ex.lines){ const l=ex.lines[lk]; if(!l||!l.n) continue; const t=l.b?'b:'+l.b:(l.fk?'i:'+l.fk:''); if(!t) continue; const at=+l.at||+ex.at||0; if(!mem[t]||at>=mem[t].at) mem[t]={n:l.n,at}; } } return mem; }
+function exportMemory(){ const mem={}; for(const id in SUBS){ const ex=SUBS[id]&&SUBS[id].export; if(!ex||!ex.lines) continue; for(const lk in ex.lines){ const l=ex.lines[lk]; if(!l||!l.n) continue; const t=l.b?'b:'+l.b:(l.fk?'i:'+l.fk:''); if(!t) continue; const at=+l.at||+ex.at||0; if(l.va&&!l.base) continue;   /* saved by the first build: the variation was a separate column and the name was the plain one */
+      if(!mem[t]||at>=mem[t].at) mem[t]={n:l.n,at}; } } return mem; }
 const xClean=v=>String(v==null?'':v).replace(/^\s*s\s*-\s*/i,'').replace(/\s+/g,' ').trim();
 function exportLines(s){ const items=s.items||{}, resv=bundleReserved(s), bl=s.bundles||{}; const saved=(s.export&&s.export.lines)||{}; const mem=exportMemory(); const out=[];
   Object.keys(bl).forEach(bid=>{ const b=bl[bid]; const q=+b.count||0; if(q<=0||!b.name) return; const lk='b_'+fbKey(bid), sv=saved[lk], m=b.def?mem['b:'+b.def]:null;
     out.push({lk, bundle:true, bid, b:b.def||'', base:xClean(b.name), va:'', qty:q, name:(sv&&sv.n)||(m&&m.n)||xClean(b.name), at:(sv&&sv.at)||0, sub:Object.keys(b.items||{}).map(k=>fmt(b.items[k])+' × '+itemInfo(k).name).join(' + ')}); });
-  Object.keys(items).map(k=>({k,it:itemInfo(k)})).sort((a,b)=>a.it.name.localeCompare(b.it.name)).forEach(({k,it})=>{ const q=(+items[k]||0)-(resv[k]||0); if(q<=0) return; const lk='i_'+fbKey(k), sv=saved[lk], m=mem['i:'+k];
-    out.push({lk, fk:k, base:xClean(it.name), va:varOf(it.variation), qty:q, name:(sv&&sv.n)||(m&&m.n)||xClean(it.name), at:(sv&&sv.at)||0, img:it.image}); });
+  Object.keys(items).map(k=>({k,it:itemInfo(k)})).sort((a,b)=>a.it.name.localeCompare(b.it.name)||(varOf(a.it.variation)?1:0)-(varOf(b.it.variation)?1:0)||String(a.it.variation).localeCompare(String(b.it.variation))).forEach(({k,it})=>{ const q=(+items[k]||0)-(resv[k]||0); if(q<=0) return; const lk='i_'+fbKey(k), sv=saved[lk], m=mem['i:'+k];
+    const va=varOf(it.variation); const base=xClean(it.name+(va?' - '+va:''));                       /* a variation other than Default is part of the name: “s-30th battle deck - Espeon Ex” */
+    out.push({lk, fk:k, base, va:'', qty:q, name:(sv&&sv.n&&!(sv.va&&!sv.base))?sv.n:((m&&m.n)||base), at:(sv&&sv.at)||0, img:it.image}); });
   return out; }
 const EXPORT_NOTE='The names on the platform must be saved exactly as written in this file (with s- at the start). When you hand the file to the bot that prepares the game, tell it the names must match this file exactly.';
 function openExport(id){ const s=SUBS[id]; if(!s) return; if(isStreamer()) return; const lines=exportLines(s);
