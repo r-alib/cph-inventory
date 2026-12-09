@@ -94,6 +94,7 @@ tr.bad td{background:#1c1316} tr.bad .d{color:var(--err);font-weight:700} tr.goo
 .empty{text-align:center;color:var(--muted);padding:34px 20px;border:1px dashed var(--line);border-radius:var(--r)}
 .kvs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:8px 0 14px}
 .kv{background:var(--panel2);border:1px solid var(--border);border-radius:var(--r-sm);padding:12px 14px} .kv .n{font-family:var(--mono);font-weight:700;font-size:24px} .kv .l{font-size:12px;color:var(--muted);margin-top:2px}
+.stile.gsel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset} .stile .gck{font-size:22px;line-height:1}
 .kv.ok .n{color:var(--ok)} .kv.warn .n{color:var(--warn)} .kv.err .n{color:var(--err)} .kv.info .n{color:var(--info)}
 .note{background:var(--panel2);border:1px solid var(--border);border-left:3px solid var(--warn);border-radius:var(--r-sm);padding:11px 14px;font-size:13.5px;color:var(--muted);margin-top:12px} .note b{color:var(--ink)} .note.info{border-left-color:var(--info)} .note.err{border-left-color:var(--err)} .note.ok{border-left-color:var(--accent)}
 .modal{position:fixed;inset:0;z-index:220;background:rgba(4,6,10,.84);display:grid;place-items:center;padding:18px}
@@ -188,7 +189,7 @@ td.editable{cursor:pointer} td.editable:hover{background:#1a2338;box-shadow:inse
   <section id="screen-loc" class="hide">
     <div class="topbar"><button class="btn ghost" id="lcBack">← Locations</button><h1 style="margin:0" id="lcTitle">—</h1><div class="spacer"></div>
       <div class="pill">Items <b id="lcItems">0</b> · units <b id="lcUnits">0</b></div>
-      <button class="btn sm" id="lcReq">🚚 Request</button><button class="btn sm" id="lcCount">🔢 Count</button><button class="btn sm ghost" id="lcCountHist" title="Finished counts of this location: open one, download it as CSV">🗂 Past counts</button><button class="btn sm" id="lcNewSub">＋ Sub-location</button><button class="btn sm" id="lcDisplay" title="A display: sample products set aside to show on stream — kept apart from the stock of the room">🪟 New display</button><button class="btn sm" id="lcBundles" title="Saved bundles: name, barcode, contents">🧩 Bundles</button><button class="btn sm primary" id="lcGame">🎲 Plan a game</button></div>
+      <button class="btn sm" id="lcReq">🚚 Request</button><button class="btn sm" id="lcCount">🔢 Count</button><button class="btn sm ghost" id="lcCountHist" title="Finished counts of this location: open one, download it as CSV">🗂 Past counts</button><button class="btn sm" id="lcNewSub">＋ Sub-location</button><button class="btn sm" id="lcDisplay" title="A display: sample products set aside to show on stream — kept apart from the stock of the room">🪟 New display</button><button class="btn sm" id="lcBundles" title="Saved bundles: name, barcode, contents">🧩 Bundles</button><button class="btn sm" id="lcCheck" title="After a stream: planned / sold in the report / scanned in Pick &amp; Pack, then return the leftovers">✅ Sales check</button><button class="btn sm primary" id="lcGame">🎲 Plan a game</button></div>
     <div class="chipbar" id="lcDrop"></div>
     <div class="seg" id="lcTabs" style="margin-bottom:12px"><button data-t="shift" class="hide">⏱ Shift</button><button data-t="stock" class="on">📦 Inventory</button><button data-t="subs">🧺 Sub-locations</button><button data-t="disp">🪟 Displays</button><button data-t="sales" class="hide">💲 Sales</button><button data-t="days">🗓 Days</button><button data-t="log">🕘 Movements</button></div>
     <div id="lcBody"></div>
@@ -223,8 +224,13 @@ td.editable{cursor:pointer} td.editable:hover{background:#1a2338;box-shadow:inse
   </section>
 
   <section id="screen-games" class="hide">
-    <div class="topbar"><button class="btn ghost" id="gsBack">← Locations</button><h1 style="margin:0">🎲 Games</h1><div class="spacer"></div><button class="btn ghost" id="gsGuide">📘 Naming guide</button><button class="btn primary" id="gsPlan">🎲 Plan a game</button></div>
+    <div class="topbar"><button class="btn ghost" id="gsBack">← Locations</button><h1 style="margin:0">🎲 Games</h1><div class="spacer"></div><button class="btn ghost" id="gsSel" title="Tick several games: download them as CSV, or delete them">☑ Select</button><button class="btn ghost" id="gsCsv" title="What was planned, sold, scanned and left — one line per product of every game in the list">⬇ CSV</button><button class="btn" id="gsCheck" title="After a stream: planned / sold in the report / scanned in Pick &amp; Pack, then return the leftovers">✅ Sales check</button><button class="btn ghost" id="gsGuide">📘 Naming guide</button><button class="btn primary" id="gsPlan">🎲 Plan a game</button></div>
     <div id="gsBody"></div>
+  </section>
+
+  <section id="screen-check" class="hide">
+    <div class="topbar"><button class="btn ghost" id="ckBack">← Back</button><h1 style="margin:0">✅ Sales check</h1><div class="spacer"></div><div class="row" id="ckActs"></div></div>
+    <div id="ckBody"></div>
   </section>
 
   <section id="screen-bundles" class="hide">
@@ -263,12 +269,14 @@ td.editable{cursor:pointer} td.editable:hover{background:#1a2338;box-shadow:inse
      shifts/{id}                streamer shift: {loc, kind:day|night, shiftDay, status:counting|open|closing|closed, by, startedAt, startCount, endCount, closedAt, report}
      ledger events made during a shift carry shift:{id} and ch: sale|bufp|game
      subs/{id} for a game also: status planning|ready|live|ended|closed, start{}, sold{}, bundles/{bid}{name,items{}}, sales/{sid}
+     checks/{date__platform}    ✅ Sales check: the sales report loaded for one platform + date {at, by, file, tab, prods[{n,v,q}], units, closedAt, closedBy}
    Read-only from calipoke-packstation:
+     packstation/nameRules           → report name → product / bundle (made in LIVE STREAM PICK & PACK), used by ✅ Sales check
      packstation/stockCount/counts   → Warehouse stock (every location but STORE)
      packstation/transfers           → ready transfers become ledger events
    Day boundaries: calendar days (local time). Streamer rooms: day = day shift + night shift (build 3).
    ============================================================ */
-const BUILD='2026-11-30d · variations: added to a game from the Default stock, chosen after a barcode scan, named “s-name - variation” in the export · rename a game';
+const BUILD='2026-12-09b · games: ✅ Sales check (planned / sold in the report / scanned in Pick & Pack, return leftovers) · CSV of games · delete a game without changing the stock';
 /* the data moved from the calipoke-inventory project into the station database (packstation/inv) on 2026-11-25:
    one sign-in, one set of rules. The old project is kept locked as a frozen backup. */
 const STATION_CONFIG={apiKey:"AIzaSyB2I2sR9czF6F29OZMyEZubmwQGP7nWFlc",authDomain:"calipoke-packstation.firebaseapp.com",databaseURL:"https://calipoke-packstation-default-rtdb.firebaseio.com",projectId:"calipoke-packstation",storageBucket:"calipoke-packstation.firebasestorage.app",messagingSenderId:"125288117157",appId:"1:125288117157:web:461b4d553e100c07b9ae4c"};
@@ -351,7 +359,7 @@ document.addEventListener('click',e=>{ const t=e.target; if(t&&t.tagName==='IMG'
 $('#lightbox').onclick=()=>$('#lightbox').classList.add('hide');
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ $('#lightbox').classList.add('hide'); if(_modal) closeModal(); else if(!$('#cam').classList.contains('hide')) closeCam(); } });
 function applyLogo(){ [['logoHeader','dotHeader'],['logoGate','dotGate'],['logoMenu','dotMenu']].forEach(([a,b])=>{ const i=$('#'+a),d=$('#'+b); if(!i||!LOGO_URL) return; i.src=LOGO_URL; i.classList.remove('hide'); d.classList.add('hide'); i.onerror=()=>{ i.classList.add('hide'); d.classList.remove('hide'); }; }); }
-function show(s){ screen=s; ['menu','loc','overview','disc','history','game','import','bundles','games'].forEach(x=>$('#screen-'+x).classList.toggle('hide',x!==s)); closeModal(); window.scrollTo({top:0}); }
+function show(s){ screen=s; ['menu','loc','overview','disc','history','game','import','bundles','games','check'].forEach(x=>$('#screen-'+x).classList.toggle('hide',x!==s)); closeModal(); window.scrollTo({top:0}); }
 const isAdmin=()=>MY_ROLE==='admin';
 const isStreamer=()=>!!(window.CPAuth&&CPAuth.user&&CPAuth.user.role==='streamer');
 const canPlanGame=()=>!isStreamer();
@@ -572,12 +580,14 @@ function openNewSub(loc){
     const ref=R.child('subs').push(); await ref.set({name:n,kind:show?'show':'game',at:loc,status:'open',createdAt:Date.now(),createdBy:MY_NAME,items:{}}); closeModal(); toast('Sub-location "'+n+'" created','ok'); };
 }
 async function moveSub(id,to){ const s=SUBS[id]; if(!s||!to||to===s.at) return; await R.child('subs/'+id).update({at:to,movedAt:Date.now(),movedBy:MY_NAME}); await R.child('subs/'+id+'/log').push({at:Date.now(),by:MY_NAME,text:'moved '+locName(s.at)+' → '+locName(to)}); toast('"'+s.name+'" moved to '+locName(to),'ok'); }
-async function returnSubAll(id){ const s=SUBS[id]; if(!s) return; const items=s.items||{}; const n=unitsOf(items);
-  const H=gameHome(s);
-  if(!confirm('Return everything in "'+s.name+'" ('+fmt(n)+' units) to '+locName(H)+' and close it?\nIt stays in history and can be reopened later.')) return;
+/* everything inside goes back to the place the game was built in (or to dest), and it is closed. Returns the units sent back. */
+async function subReturnClose(id,why,dest){ const s=SUBS[id]; if(!s) return 0; const items=Object.assign({},s.items||{}); const H=(dest&&LOC_BY_ID[dest])?dest:gameHome(s); let back=0;
   { const snap={}; for(const k in items) if(+items[k]) snap[k]=+items[k]; const bc={}; for(const b in (s.bundles||{})) if(+s.bundles[b].count) bc[b]=+s.bundles[b].count; const up={closedItems:Object.keys(snap).length?snap:null,closedBundles:Object.keys(bc).length?bc:null,prevStatus:s.status||null}; Object.keys(bc).forEach(b=>{ up['bundles/'+b+'/count']=0; }); await R.child('subs/'+id).update(up); }   /* what it looked like when it was closed — used by Reopen */
-  for(const k in items){ if(+items[k]) await postEvent({item:k,qty:Math.abs(+items[k]),from:+items[k]>0?'sub:'+id:H,to:+items[k]>0?H:'sub:'+id,kind:'sub',note:'return all · '+s.name}); }
-  await R.child('subs/'+id).update({status:'closed',closedAt:Date.now(),closedBy:MY_NAME,returnedTo:H}); await R.child('subs/'+id+'/log').push({at:Date.now(),by:MY_NAME,text:'everything returned to '+locName(H)+' · closed'}); toast('"'+s.name+'" returned to '+locName(H)+' and closed','ok'); }
+  for(const k in items){ if(+items[k]){ await postEvent({item:k,qty:Math.abs(+items[k]),from:+items[k]>0?'sub:'+id:H,to:+items[k]>0?H:'sub:'+id,kind:'sub',note:'return all · '+s.name}); if(+items[k]>0) back+=+items[k]; } }
+  await R.child('subs/'+id).update({status:'closed',closedAt:Date.now(),closedBy:MY_NAME,returnedTo:H}); await R.child('subs/'+id+'/log').push({at:Date.now(),by:MY_NAME,text:'everything returned to '+locName(H)+' · closed'+(why?' · '+why:'')}); return back; }
+async function returnSubAll(id){ const s=SUBS[id]; if(!s) return; const n=unitsOf(s.items||{}); const H=gameHome(s);
+  if(!confirm('Return everything in "'+s.name+'" ('+fmt(n)+' units) to '+locName(H)+' and close it?\nIt stays in history and can be reopened later.')) return;
+  await subReturnClose(id); toast('"'+s.name+'" returned to '+locName(H)+' and closed','ok'); }
 /* ---- bundles inside a game: break up (products stay in the game as singles) or return to the shelf ---- */
 async function breakBundles(id,bid,n,note){ const r=R.child('subs/'+id+'/bundles/'+bid+'/count'); let got=0; await r.transaction(c=>{ const cur=+c||0; got=Math.min(cur,n); return cur-got; }); if(got) await R.child('subs/'+id+'/log').push({at:Date.now(),by:MY_NAME,text:'bundle broken up · '+got+' × '+(((SUBS[id]||{}).bundles||{})[bid]||{}).name+(note?' · '+note:'')}); return got; }
 /* make n units of product k free in the game, breaking as few bundles as needed (bundles with the most of k first) */
@@ -605,26 +615,29 @@ function askBundleOut(id,bid){ const s=SUBS[id]; if(!s) return; const b=(s.bundl
    its sales can be undone too (the sold units are put back), so a test leaves no trace in the stock.
    The movements already made stay in the history, marked with the deleted name. ---- */
 let DELNAMES={};
-async function deleteSubs(ids,undoSales){ let back=0, undone=0, n=0;
+async function deleteSubs(ids,undoSales,keep){ let back=0, undone=0, n=0, gone=0;      /* keep = delete only: nothing is returned, no sale is undone — the stock stays as it is */
   for(const id of ids){ const s=SUBS[id]; if(!s) continue; const H=gameHome(s), items=s.items||{};
-    for(const k in items){ const q=+items[k]||0; if(!q) continue; await postEvent({item:INV_FB[k]||k,qty:Math.abs(q),from:q>0?'sub:'+id:H,to:q>0?H:'sub:'+id,kind:'sub',note:'deleted · '+s.name}); back+=Math.abs(q); }
-    if(undoSales){ const sold=s.sold||{}; for(const k in sold){ const q=+sold[k]||0; if(q>0){ await postEvent({item:INV_FB[k]||k,qty:q,from:null,to:H,kind:'adjust',note:'test game deleted · sale undone · '+s.name}); undone+=q; } } }
+    if(keep) gone+=Math.max(0,unitsOf(items)); else for(const k in items){ const q=+items[k]||0; if(!q) continue; await postEvent({item:INV_FB[k]||k,qty:Math.abs(q),from:q>0?'sub:'+id:H,to:q>0?H:'sub:'+id,kind:'sub',note:'deleted · '+s.name}); back+=Math.abs(q); }
+    if(undoSales&&!keep){ const sold=s.sold||{}; for(const k in sold){ const q=+sold[k]||0; if(q>0){ await postEvent({item:INV_FB[k]||k,qty:q,from:null,to:H,kind:'adjust',note:'test game deleted · sale undone · '+s.name}); undone+=q; } } }
     await R.child('deletedSubs/'+id).set(s.name||'game'); DELNAMES[id]=s.name||'game';
-    await R.child('subs/'+id).remove(); delete SUBS[id]; alog('sub_delete',{text:s.name+(undoSales?' · sales undone':''),loc:s.at,ref:id}); n++; }
-  return {n,back,undone}; }
+    await R.child('subs/'+id).remove(); delete SUBS[id]; alog('sub_delete',{text:s.name+(keep?' · stock not changed':undoSales?' · sales undone':''),loc:s.at,ref:id}); n++; }
+  return {n,back,undone,gone}; }
 function askDeleteSubs(ids,after){ if(!isAdmin()) return; ids=ids.filter(id=>SUBS[id]); if(!ids.length) return; const list=ids.map(id=>SUBS[id]);
-  const inside=list.reduce((a,s)=>a+unitsOf(s.items||{}),0), sold=list.reduce((a,s)=>a+unitsOf(s.sold||{}),0), live=list.filter(s=>gameStatus(s)==='live');
+  const inside=list.reduce((a,s)=>a+unitsOf(s.items||{}),0), sold=list.reduce((a,s)=>a+unitsOf(s.sold||{}),0), live=list.filter(s=>gameStatus(s)==='live'), homes=[...new Set(list.map(s=>locName(gameHome(s))))].join(' / '), ask=!!(inside||sold);
   const d=modal('<h2 style="color:var(--err)">🗑 Delete '+(ids.length===1?'“'+esc(list[0].name)+'”':ids.length+' games / displays')+'</h2><p class="sub" style="font-size:13.5px">Deleted completely — it disappears from the lists and from the closed history. This cannot be undone.</p>'+
     (ids.length>1?'<div class="mini" style="max-height:120px;overflow:auto;margin:6px 0">'+list.map(s=>esc(s.name)).join(' · ')+'</div>':'')+
     (live.length?'<p style="color:var(--warn)">⚠ '+live.map(s=>esc(s.name)).join(', ')+' '+(live.length===1?'is':'are')+' LIVE right now.</p>':'')+
-    (inside?'<p>'+fmt(inside)+' unit(s) still inside go back to '+esc([...new Set(list.map(s=>locName(gameHome(s))))].join(' / '))+' first.</p>':'')+
-    (sold?'<label style="display:flex;gap:10px;align-items:flex-start;margin-top:8px;cursor:pointer"><input type="checkbox" id="delUndo" checked style="width:18px;height:18px;margin-top:2px;accent-color:var(--accent)"><span><b>Undo its sales</b> — put the '+fmt(sold)+' sold unit(s) back on the shelf<div class="mini">Untick for a real game whose sales really happened.</div></span></label>':'')+
+    (inside||sold?'<div style="margin-top:12px"><div class="mini" style="font-weight:700;letter-spacing:.05em;text-transform:uppercase">What happens to the stock — choose one</div>'+[
+        ['keep','<b>Delete only — the stock is not changed</b>','Nothing goes back to the shelf and no sale is undone'+(inside?' — the '+fmt(inside)+' unit(s) still inside simply leave the system':'')+'. For old games after an inventory count: the count already gave the real numbers.',true],
+        ['back','<b>Return what is inside, keep the sales</b>',fmt(inside)+' unit(s) go back to '+esc(homes)+'. The sales stay as they are — for a real game.',inside>0],
+        ['undo','<b>Test game — '+(inside?'return what is inside and ':'')+'undo its sales</b>',(inside?fmt(inside)+' unit(s) go back to '+esc(homes)+', and the ':'The ')+fmt(sold)+' sold unit(s) are put back on the shelf — the test leaves no trace in the stock.',sold>0]
+      ].filter(o=>o[3]).map(o=>'<label style="display:flex;gap:10px;align-items:flex-start;margin-top:8px;cursor:pointer"><input type="radio" name="delMode" value="'+o[0]+'" style="width:18px;height:18px;flex:none;margin-top:2px;accent-color:var(--accent)"><span>'+o[1]+'<div class="mini">'+o[2]+'</div></span></label>').join('')+'</div>':'')+
     '<div class="fld" style="margin-top:12px"><label>Type DELETE to confirm</label><input id="delTxt" class="tinput" autocomplete="off" style="max-width:200px"></div>'+
     '<div class="row" style="margin-top:14px"><div class="spacer"></div><button class="btn ghost" id="delX">Cancel</button><button class="btn danger" id="delGo" disabled>🗑 Delete</button></div>');
-  const t=d.querySelector('#delTxt'), go=d.querySelector('#delGo'); t.addEventListener('input',()=>{ go.disabled=t.value.trim().toUpperCase()!=='DELETE'; }); setTimeout(()=>t.focus(),50);
+  const t=d.querySelector('#delTxt'), go=d.querySelector('#delGo'); const mode=()=>{ const r=d.querySelector('[name=delMode]:checked'); return r?r.value:(ask?'':'keep'); }; const chk=()=>{ go.disabled=t.value.trim().toUpperCase()!=='DELETE'||!mode(); }; t.addEventListener('input',chk); d.querySelectorAll('[name=delMode]').forEach(r=>r.addEventListener('change',chk)); setTimeout(()=>t.focus(),50);
   d.querySelector('#delX').onclick=closeModal; let busy=false;
-  go.onclick=async()=>{ if(busy) return; busy=true; go.disabled=true; go.textContent='Deleting…'; const u=d.querySelector('#delUndo');
-    try{ const r=await deleteSubs(ids,!!(u&&u.checked)); closeModal(); toast('Deleted '+r.n+(r.back?' · '+fmt(r.back)+' unit(s) back on the shelf':'')+(r.undone?' · '+fmt(r.undone)+' sold unit(s) put back':''),'ok',4000); if(after) after(); else renderCurrent(); }
+  go.onclick=async()=>{ const md=mode(); if(busy||!md) return; busy=true; go.disabled=true; go.textContent='Deleting…';
+    try{ const r=await deleteSubs(ids,md==='undo',md==='keep'); closeModal(); toast('Deleted '+r.n+(md==='keep'&&ask?' · the stock was not changed':'')+(r.back?' · '+fmt(r.back)+' unit(s) back on the shelf':'')+(r.undone?' · '+fmt(r.undone)+' sold unit(s) put back':''),'ok',4000); if(after) after(); else renderCurrent(); }
     catch(e){ busy=false; toast('Not deleted: '+(e.message||e),'err',5000); go.textContent='🗑 Delete'; } }; }
 /* ---- reopen a closed game / display. It comes back exactly as it was closed: same start, sold and history.
    The leftovers were returned to the shelf when it was closed; they can stay there (reopen only to correct the
@@ -644,7 +657,7 @@ function openReopen(id){ const s=SUBS[id]; if(!s||s.status!=='closed') return; c
       let moved=0; if(take){ for(const x of avail){ if(x.can>0){ await postEvent({item:INV_FB[x.k]||x.k,qty:x.can,from:back,to:'sub:'+id,kind:'sub',note:'reopened · leftovers back · '+s.name}); moved+=x.can; } }
         if(s.closedBundles&&avail.every(x=>x.can>=x.want)){ const up={}; for(const b in s.closedBundles) if((s.bundles||{})[b]) up['bundles/'+b+'/count']=s.closedBundles[b]; if(Object.keys(up).length) await R.child('subs/'+id).update(up); } }
       await R.child('subs/'+id+'/log').push({at:Date.now(),by:MY_NAME,text:'reopened'+(take?' · '+fmt(moved)+' unit(s) taken back from '+locName(back):' · leftovers left in '+locName(back))}); alog('sub_reopen',{text:s.name+(take?' · '+moved+' units back':''),loc:s.at,ref:id});
-      closeModal(); toast('“'+s.name+'” is open again'+(take?' · '+fmt(moved)+' unit(s) back in it':''),'ok',3200); if(g){ openGame(id,'loc'); gmTab=unitsOf(s.start||{})?'report':'sell'; renderGame(); } else goSub(id);
+      closeModal(); toast('“'+s.name+'” is open again'+(take?' · '+fmt(moved)+' unit(s) back in it':''),'ok',3200); if(g){ openGame(id,'loc'); gmTab=unitsOf(s.start||{})?'all':'sell'; renderGame(); } else goSub(id);
     }catch(e){ busy=false; toast('Not reopened: '+(e.message||e),'err',5000); } };
   d.querySelector('#roKeep').onclick=()=>go(false); const t=d.querySelector('#roTake'); if(t) t.onclick=()=>go(true); }
 /* one product out of a game / display, back to the shelf */
@@ -1295,8 +1308,7 @@ async function startGame(id){ const s=SUBS[id]; if(!s) return; if(!shiftOpenIn(s
   await setGameStatus(id,'live',{start,sold:{},startedAt:Date.now(),startedBy:MY_NAME,room:s.at}); alog('game_start',{text:s.name,loc:s.at,ref:id}); beep('ok'); toast('Game started — sell by scan or name','ok'); openGame(id,'loc'); }
 function renderGame(){
   const s=SUBS[curGame]; if(!s){ goMenu(); return; } const st=gameStatus(s); const sid='sub:'+curGame;
-  if(gmTab==='report'&&(isStreamer()||st==='planning')) gmTab='sell';
-  if(gmTab==='report'){ renderGameReport(s,st); return; }
+  if(gmTab==='report') gmTab='all';      /* the Sales report of one game moved to ✅ Sales check (all games of the stream together) */
   const items=s.items||{}, start=s.start||{}, sold=s.sold||{}, bundles=s.bundles||{}; const edit=st!=='closed'&&!isStreamer(); const live=st==='live'; const strm=isStreamer();
   $('#gmTitle').textContent='🎲 '+s.name; const gs=$('#gmStat'); gs.className='gstat '+st; gs.textContent=st;
   const inStream=(LOC_BY_ID[s.at]||{}).kind==='stream';
@@ -1312,6 +1324,7 @@ function renderGame(){
   if(st!=='closed'&&!strm) acts.push('<button class="btn sm" id="gmExport" '+(unitsOf(items)>0?'':'disabled')+' title="The list of the game as it must be named on the platform (s- + name): check it, change names if needed, download the CSV">📤 Prepare for export</button>');
   if(isAdmin()&&st!=='closed') acts.push('<button class="btn sm ghost" id="gmAdmAdd" title="Admin: put any product into the game as a correction">✎ Add (admin)</button>');
   if(st==='closed'&&!strm) acts.push('<button class="btn" id="gmReopen">↺ Reopen</button>');
+  if(!strm) acts.push('<button class="btn sm" id="gmCheck" title="Planned / sold in the report / scanned in Pick &amp; Pack — for all games of this platform and date">✅ Sales check</button><button class="btn sm ghost" id="gmCsv" title="This game as CSV: planned, sold, scanned, left">⬇ CSV</button>');
   acts.push('<button class="btn ghost sm" id="gmHist">🕘</button>'); if(isAdmin()) acts.push('<button class="btn ghost sm" id="gmDel" title="Delete the game completely" style="color:var(--err)">🗑</button>');
   const roomShift=inStream?openShiftAt(s.at):null; if(roomShift&&roomShift.status==='open') acts.push('<button class="btn danger" id="gmEndShift" title="End '+shiftLabel(roomShift)+' in '+esc(locName(s.at))+'">■ End shift</button>');
   $('#gmActs').innerHTML=acts.join('');
@@ -1328,7 +1341,7 @@ function renderGame(){
   const bl=all?[]:Object.keys(bundles).filter(bid=>!q||norm(bundles[bid].name).includes(q)).map(bid=>{ const b=bundles[bid]; const comp=b.items||{}; const avail=+b.count||0; const soldB=(s.soldBundles||{})[bid]||0;
     return '<div class="bcard"><div style="width:46px;height:46px;border-radius:10px;background:#231a3a;display:grid;place-items:center;font-size:24px">🧩</div><div style="flex:1;min-width:200px"><div class="bn">'+esc(b.name)+(b.bc?' <span class="mono mini" style="margin-left:6px">'+esc(b.bc)+'</span>':'')+'</div><div class="bc">'+Object.keys(comp).map(k=>fmt(comp[k])+' × '+nm(itemInfo(k))).join(' + ')+'</div></div><div class="q'+(avail<=0?' neg':'')+'">'+fmt(avail)+'<small>'+(soldB?'left · sold '+fmt(soldB):'bundles')+'</small></div><div class="acts">'+(live?'<button class="btn sm primary" data-sellb="'+bid+'" '+(avail>0?'':'disabled')+'>💲 Sell bundle</button>':(edit?'<button class="btn sm ghost" data-editb="'+bid+'">✎</button>':'')+(!strm&&st!=='closed'?'<button class="btn sm warn" data-bout="'+bid+'" title="Return the bundle to the shelf, or break it up">↩</button>':'')+(edit?'<button class="btn sm ghost" data-delb="'+bid+'">✕</button>':''))+'</div></div>'; });
   const sales=Object.keys(s.sales||{}).map(id=>Object.assign({id},s.sales[id])).sort((a,b)=>(b.ts||0)-(a.ts||0));
-  $('#gmBody').innerHTML=kv+scan+'<div class="row"><div class="seg" id="gmTabs"><button data-gt="sell" class="'+(all?'':'on')+'">🧩 Bundles & singles</button><button data-gt="all" class="'+(all?'on':'')+'">📋 All prepared</button>'+(strm||st==='planning'?'':'<button data-gt="report">📊 Sales report</button>')+'</div><input id="gmQ" class="tinput" style="max-width:300px" placeholder="Filter the list…" value="'+esc(gmQ)+'" autocomplete="off"><span class="mini">'+(all?keys.length+' product(s) · totals incl. bundle contents':Object.keys(bundles).length+' bundle(s) · singles show what is outside bundles')+'</span></div>'+
+  $('#gmBody').innerHTML=kv+scan+'<div class="row"><div class="seg" id="gmTabs"><button data-gt="sell" class="'+(all?'':'on')+'">🧩 Bundles & singles</button><button data-gt="all" class="'+(all?'on':'')+'">📋 All prepared</button>'+'</div><input id="gmQ" class="tinput" style="max-width:300px" placeholder="Filter the list…" value="'+esc(gmQ)+'" autocomplete="off"><span class="mini">'+(all?keys.length+' product(s) · totals incl. bundle contents':Object.keys(bundles).length+' bundle(s) · singles show what is outside bundles')+'</span></div>'+
     '<div class="list" id="gmList">'+bl.join('')+(rows.length?rows.join(''):(bl.length?'':'<div class="empty">'+(keys.length?'Nothing matches the filter.':'The list is empty — scan or type a product from the Stockroom.')+'</div>'))+'</div>'+
     (sales.length?'<h2 style="margin-top:20px">Sales · '+sales.length+'</h2><div class="card">'+sales.slice(0,200).map(x=>'<div class="logrow"><span class="lt">'+esc(fmtTime(x.ts))+'<br>'+esc(x.by||'')+'</span><span>'+(x.bundle?'🧩 ':'')+'<b>'+esc(x.name)+'</b>'+(x.reversed?' <span class="badge muted">reversed</span>':'')+'</span><span class="lq">'+fmt(x.qty)+(x.reversed||x.qty<0||!(isAdmin()||x.by===MY_NAME)?'':' <button class="btn sm ghost" data-undo="'+x.id+'" title="Reverse this sale">↩</button>')+'</span></div>').join('')+'</div>':'');
   /* wiring */
@@ -1342,6 +1355,7 @@ function renderGame(){
   const rt=g('#gmRet'); if(rt) rt.onclick=()=>returnSubAll(curGame);
   const gc=g('#gmCount'); if(gc) gc.onclick=()=>openCount('sub:'+curGame,{title:'🔢 Count leftovers · '+s.name,intro:'Scan what is physically left in the game. If the count differs from the system, the difference is recorded — usually a sale that was not scanned.'});
   const ga=g('#gmAdmAdd'); if(ga) ga.onclick=()=>openAddItem('sub:'+curGame); { const gx=g('#gmExport'); if(gx) gx.onclick=()=>openExport(curGame); const gr=g('#gmRename'); if(gr) gr.onclick=()=>openRenameGame(curGame); }
+  { const gk=g('#gmCheck'); if(gk) gk.onclick=()=>openCheck('game',Object.assign({id:curGame},SUBS[curGame])); const gv=g('#gmCsv'); if(gv) gv.onclick=()=>gamesCsv([Object.assign({id:curGame},SUBS[curGame])]); }
   g('#gmHist').onclick=()=>openSubHistory(curGame); { const ro=g('#gmReopen'); if(ro) ro.onclick=()=>openReopen(curGame); } { const gd=g('#gmDel'); if(gd) gd.onclick=()=>askDeleteSubs([curGame],()=>{ if(gmBackTo==='games') openGames(); else if(curLoc){ show('loc'); lcTab='subs'; renderLoc(); } else goMenu(); }); }
   $$('#gmTabs [data-gt]').forEach(b=>b.onclick=()=>{ gmTab=b.dataset.gt; renderGame(); });
   const fq=$('#gmQ'); fq.addEventListener('input',()=>{ gmQ=fq.value; const p=fq.selectionStart; renderGame(); const n=$('#gmQ'); n.focus(); try{ n.setSelectionRange(p,p); }catch(e){} });
@@ -1688,18 +1702,26 @@ function wireGamesBar(host, rerender){ if(!host) return; host.querySelectorAll('
     if(f==='clear'){ el.onclick=()=>{ gF.q=gF.plat=gF.date=''; rerender(); }; return; }
     if(f==='q'){ el.addEventListener('input',()=>{ gF.q=el.value; const p=el.selectionStart; rerender(); const n=document.querySelector('.gbar [data-gf="q"]'); if(n){ n.focus(); try{ n.setSelectionRange(p,p); }catch(e){} } }); return; }
     el.addEventListener('change',()=>{ gF[f]=el.value; if(f==='sort'){ try{ localStorage.setItem('cph.games.sort',JSON.stringify(gF.sort)); }catch(e){} } rerender(); }); }); }
+let gSelMode=false, gSel=new Set();
 function gtileHTML(s){ const items=s.items||{}; const st=gameStatus(s); const n=Object.keys(items).filter(k=>+items[k]).length; const d=gameDateOf(s), p=gamePlatformOf(s); const cl=s.status==='closed';
-  return '<div class="stile" data-gtile="'+s.id+'"'+(cl?' style="opacity:.72"':'')+'><div class="st-ic">🎲</div><div><div class="st-n">'+esc(s.name)+'</div><div class="st-m"><span class="gstat '+st+'">'+st+'</span> <span class="badge muted" title="Where the game is now">'+esc(locShort(cl?(s.returnedTo||s.at):s.at))+'</span> '+(p?'<span class="badge sub" title="Platform — from the end of the name">'+esc(p)+'</span> ':'')+(d?'':'<span class="badge warn" title="The name does not start with a date">no date</span> ')+
+  return '<div class="stile'+(gSelMode&&gSel.has(s.id)?' gsel':'')+'" data-gtile="'+s.id+'"'+(cl&&!(gSelMode&&gSel.has(s.id))?' style="opacity:.72"':'')+'><div class="st-ic">'+(gSelMode?'<span class="gck">'+(gSel.has(s.id)?'☑':'☐')+'</span>':'🎲')+'</div><div><div class="st-n">'+esc(s.name)+'</div><div class="st-m"><span class="gstat '+st+'">'+st+'</span> <span class="badge muted" title="Where the game is now">'+esc(locShort(cl?(s.returnedTo||s.at):s.at))+'</span> '+(p?'<span class="badge sub" title="Platform — from the end of the name">'+esc(p)+'</span> ':'')+(d?'':'<span class="badge warn" title="The name does not start with a date">no date</span> ')+
     (cl?'closed '+esc(fmtTime(s.closedAt)):n+' items · <b>'+fmt(unitsOf(items))+'</b> units')+(s.start&&unitsOf(s.start)?' · sold '+fmt(unitsOf(s.sold||{}))+' of '+fmt(unitsOf(s.start)):'')+'</div></div><div class="st-go">›</div></div>'; }
 function openGames(){ show('games'); renderGames(); }
 function renderGames(){ const body=$('#gsBody'); if(!body) return;
   const all=Object.keys(SUBS).filter(id=>SUBS[id]&&SUBS[id].kind==='game'&&SUBS[id].name).map(id=>Object.assign({id},SUBS[id])).filter(g=>canLoc(g.at)||PLAN_LOCS.some(canLoc));
   const pool=all.filter(g=>gF.st==='all'||(gF.st==='closed')===(g.status==='closed')); const list=gamesFilter(pool);
   $('#gsPlan').classList.toggle('hide',!canPlanGame());
-  body.innerHTML=gamesBarHTML(pool,true)+'<p class="mini" style="margin:0 0 8px">'+list.length+' of '+pool.length+' game(s) · tap a game to open it. The date comes from the start of the name, the platform from its end.</p>'+
+  for(const id of [...gSel]) if(!SUBS[id]) gSel.delete(id); const picked=list.filter(g=>gSel.has(g.id)), hidden=gSel.size-picked.length;
+  { const sb=$('#gsSel'), cb=$('#gsCsv'), kb=$('#gsCheck'); sb.classList.toggle('hide',isStreamer()); cb.classList.toggle('hide',isStreamer()||gSelMode); kb.classList.toggle('hide',isStreamer()); sb.textContent=gSelMode?'✓ Done':'☑ Select'; cb.textContent='⬇ CSV · '+list.length+' shown'; cb.disabled=!list.length;
+    sb.onclick=()=>{ gSelMode=!gSelMode; if(!gSelMode) gSel=new Set(); renderGames(); }; cb.onclick=()=>gamesCsv(list); }
+  body.innerHTML=gamesBarHTML(pool,true)+
+    (gSelMode?'<div class="card" style="padding:10px 14px;margin:0 0 10px"><div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><b>'+gSel.size+' selected</b>'+(hidden?'<span class="mini">('+hidden+' not in this list)</span>':'')+'<button class="btn sm" id="gsAll">Select all '+list.length+' shown</button><button class="btn sm ghost" id="gsNone" '+(gSel.size?'':'disabled')+'>Clear</button><div class="spacer"></div><button class="btn sm primary" id="gsSelCsv" '+(gSel.size?'':'disabled')+'>⬇ CSV of the selected</button>'+(isAdmin()?'<button class="btn sm danger" id="gsSelDel" '+(gSel.size?'':'disabled')+'>🗑 Delete the selected</button>':'')+'</div><div class="mini" style="margin-top:6px">Tap games to tick them. Use the filters above (platform, date, open / closed) to find old games; download the CSV before deleting.</div></div>':'')+
+    '<p class="mini" style="margin:0 0 8px">'+list.length+' of '+pool.length+' game(s) · '+(gSelMode?'tap a game to tick it.':'tap a game to open it.')+' The date comes from the start of the name, the platform from its end.</p>'+
     (list.length?'<div class="stiles">'+list.map(gtileHTML).join('')+'</div>':'<div class="empty">'+(pool.length?'No game matches the filter.':gF.st==='closed'?'No closed games.':'No games yet. Press <b>🎲 Plan a game</b> to build one.')+'</div>');
   wireGamesBar(body, renderGames);
-  body.querySelectorAll('[data-gtile]').forEach(t=>t.onclick=()=>openGame(t.dataset.gtile,'games')); }
+  body.querySelectorAll('[data-gtile]').forEach(t=>t.onclick=()=>{ const id=t.dataset.gtile; if(!gSelMode){ openGame(id,'games'); return; } if(gSel.has(id)) gSel.delete(id); else gSel.add(id); renderGames(); });
+  if(gSelMode){ const sel=()=>[...gSel].filter(id=>SUBS[id]).map(id=>Object.assign({id},SUBS[id])); $('#gsAll').onclick=()=>{ list.forEach(g=>gSel.add(g.id)); renderGames(); }; $('#gsNone').onclick=()=>{ gSel=new Set(); renderGames(); };
+    $('#gsSelCsv').onclick=()=>gamesCsv(gamesSort(sel())); const dl=$('#gsSelDel'); if(dl) dl.onclick=()=>askDeleteSubs([...gSel],()=>{ gSel=new Set(); renderGames(); }); } }
 
 /* ============================================================
    GAME · PREPARE FOR EXPORT — the list of the game as it must be named on the platform:
@@ -1747,6 +1769,174 @@ function openExport(id){ const s=SUBS[id]; if(!s) return; if(isStreamer()) retur
     closeModal(); const m2=modal('<h2>'+(dl?'⬇ File downloaded':'✓ Names saved')+'</h2><div class="note warn" style="margin-top:6px">⚠ '+esc(EXPORT_NOTE)+'</div><p class="sub" style="font-size:13px">'+lines.length+' line(s)'+(changed?' · '+changed+' name(s) differ from the system and are remembered':'')+'. If the list of the game changes, press <b>📤 Prepare for export</b> again.</p><div class="row" style="margin-top:14px"><div class="spacer"></div><button class="btn primary" id="xpOk">OK</button></div>'); m2.querySelector('#xpOk').onclick=closeModal; };
   d.querySelector('#xpGo').onclick=()=>save(true); d.querySelector('#xpSave').onclick=()=>save(false);
 }
+/* ============================================================
+   GAMES · CSV — what was planned, sold, scanned and left, for one game or many (before old games are deleted)
+   ============================================================ */
+const gCanon=k=>String(k).replace(/\|\|default$/,'||');      // a blank variation and “Default” are the same product
+/* what a game was planned with: its start list; a game that was never started = what is inside (or what was returned when it was closed) + what was sold */
+function plannedOf(id,s){ s=s||SUBS[id]||{}; const st=s.start||{}; if(unitsOf(st)>0){ const m={}; for(const k in st) if(+st[k]) m[k]=+st[k]; return m; }
+  const m={}, base=s.status==='closed'?closedLeftovers(id):(s.items||{}); for(const k in base) if(+base[k]>0) m[k]=(m[k]||0)+(+base[k]); const so=s.sold||{}; for(const k in so) if(+so[k]>0) m[k]=(m[k]||0)+(+so[k]); return m; }
+const gFileName=n=>String(n).replace(/[\\/:*?"<>|]/g,'-');
+function gamesCsvRows(list){ const out=[['Game','Date','Platform','Status','Now in / returned to','Line','Product','Variation','Barcode','Planned','Sold','Scanned in Pick & Pack','Left in the game','Returned when closed','Created','Created by','Closed','Closed by']];
+  const ts=t=>{ if(!t) return ''; const d=new Date(t); return pad2(d.getMonth()+1)+'/'+pad2(d.getDate())+'/'+d.getFullYear()+' '+pad2(d.getHours())+':'+pad2(d.getMinutes()); };
+  list.forEach(g=>{ const s=SUBS[g.id]||g, cl=s.status==='closed', d=gameDateOf(s); const head=[s.name,d?d.label:'',gamePlatformOf(s),cl?'closed':'open',locName(cl?(s.returnedTo||s.at):s.at)], tail=[ts(s.createdAt),s.createdBy||'',ts(s.closedAt),s.closedBy||''];
+    const plan=plannedOf(g.id,s), items=s.items||{}, sold=s.sold||{}, sc=s.scanned||{}, ret=cl?closedLeftovers(g.id):{}; let n=0;
+    const bl=s.bundles||{}, sb=s.soldBundles||{}, scb=s.scannedBundles||{}, cb=s.closedBundles||{};
+    Object.keys(bl).forEach(bid=>{ const b=bl[bid]; if(!b) return; const cnt=+b.count||0, so=+sb[bid]||0, rb=cl?(+cb[bid]||0):0; if(!cnt&&!so&&!rb) return;
+      out.push(head.concat(['bundle',b.name||'bundle',Object.keys(b.items||{}).map(k=>(+b.items[k]||1)+' × '+itemInfo(k).name).join(' + '),b.bc||'',cnt+so+rb,so,+scb[bid]||0,cnt,cl?rb:'']).concat(tail)); n++; });
+    Object.keys(Object.assign({},plan,items,sold,sc,ret)).filter(k=>+plan[k]||+items[k]||+sold[k]||+sc[k]||+ret[k]).map(k=>({k,it:itemInfo(k)})).sort((a,b)=>a.it.name.localeCompare(b.it.name)||String(a.it.variation||'').localeCompare(String(b.it.variation||''))).forEach(({k,it})=>{
+      out.push(head.concat(['product',it.name,varOf(it.variation),barcodesOf(it.barcode)[0]||'',+plan[k]||0,+sold[k]||0,+sc[k]||0,+items[k]||0,cl?(+ret[k]||0):'']).concat(tail)); n++; });
+    if(!n) out.push(head.concat(['','(empty)','','','','','','','']).concat(tail)); });
+  return out; }
+function gamesCsv(list){ if(!list.length){ toast('No games to export','warn'); return; } const rows=gamesCsvRows(list);
+  csv(rows, list.length===1?'game '+gFileName(list[0].name)+'.csv':'games '+dayOf(Date.now())+' ('+list.length+' games).csv'); alog('games_csv',{text:list.length+' game(s)'}); toast('⬇ CSV · '+list.length+' game(s) · '+fmt(rows.length-1)+' line(s)','ok',2600); }
+
+/* ============================================================
+   ✅ SALES CHECK — for the backend team, after a stream.
+   One platform + one date = every game of that stream together (Surprise Set 1 + 2, Batch 1 + 2 + 3).
+   Three numbers per product:
+     Planned      what the games were built with
+     Sold         from the sales report loaded HERE (the same file that makes the shift in LIVE STREAM PICK & PACK;
+                  only “s-” products with a tracking id, cancelled orders left out — the same rules)
+     Pick & Pack  what the packers scanned (subs/<game>/scanned) / what is still waiting in their shift
+                  (the report loaded there, subs/<game>/rep, minus the scans)
+   Nothing here changes the stock until ↩ Return leftovers: what is still inside the games goes back to the
+   Stockroom (always, wherever the game was built), and the games are closed. The loaded report is kept in checks/<date__platform>.
+   ============================================================ */
+const CK_RETURN_TO='stockroom';      // leftovers of a checked stream always go back to the Stockroom, wherever the game was built
+let CK={plat:'',date:'',off:new Set(),mem:{},view:'all',q:'',busy:false}, ckBackTo='games', CHECKS={}, NRULES={}, ckWatched=false;
+const ckSafe=k=>encodeURIComponent(String(k)).replace(/\./g,'%2E');
+const ckRuleKey=(n,va)=>ckSafe(norm(n)+(va&&norm(va)!=='default'?'||'+norm(va):''));
+const ckKey=()=>CK.date+'__'+ckSafe(norm(CK.plat));
+function ckWatch(){ if(ckWatched||!R) return; ckWatched=true;
+  try{ R.child('checks').on('value',s=>{ CHECKS=s.val()||{}; if(screen==='check') renderCurrent(); },e=>console.warn('checks',e)); }catch(e){ console.warn('checks',e); }
+  try{ db.ref(STATION_PATH+'/nameRules').on('value',s=>{ NRULES=s.val()||{}; if(screen==='check') renderCurrent(); },e=>console.warn('name rules',e)); }catch(e){ console.warn('name rules',e); } }
+const ckAllGames=()=>Object.keys(SUBS).filter(id=>SUBS[id]&&SUBS[id].kind==='game'&&SUBS[id].name).map(id=>Object.assign({id},SUBS[id]));
+const ckBatch=n=>{ const m=/\b(?:batch|set)\s*#?\s*(\d+)\b/i.exec(String(n||'')); return m?+m[1]:0; };
+function ckGroup(){ if(!CK.plat||!CK.date) return []; return ckAllGames().filter(g=>{ const d=gameDateOf(g); return d&&String(d.key)===CK.date&&norm(gamePlatformOf(g))===norm(CK.plat); }).sort((a,b)=>ckBatch(a.name)-ckBatch(b.name)||String(a.name).localeCompare(String(b.name),undefined,{numeric:true})); }
+const ckRec=()=>CK.mem[ckKey()]||CHECKS[ckKey()]||null;
+function openCheck(back,preset){ if(isStreamer()) return; ckWatch(); ckBackTo=back||'games';
+  if(preset){ const d=gameDateOf(preset), p=gamePlatformOf(preset); if(d&&p){ CK.plat=p; CK.date=String(d.key); CK.off=new Set(); } else toast('“'+preset.name+'” has no '+(d?'platform at the end':'date at the start')+' of its name — rename it to check it','warn',5000); }
+  CK.q=''; show('check'); renderCheck(); }
+/* ---- the report file: the same reading as LIVE STREAM PICK & PACK ---- */
+function ckReadReport(buf,fileName){ const wb=XLSX.read(buf,{type:'array'});
+  const find=(h,exact,part)=>{ const hs=h.map(norm); for(const w of exact){ const i=hs.indexOf(w); if(i>=0) return i; } for(let i=0;i<hs.length;i++) if(part.some(w=>hs[i].includes(w))) return i; return -1; };
+  let pick=null; const seen=[];
+  for(let si=wb.SheetNames.length-1; si>=0; si--){ const sn=wb.SheetNames[si];
+    if(/^\s*to ship order-/i.test(sn)){ seen.push('“'+sn+'” — a “To Ship order-” tab, never read'); continue; }
+    const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:false,defval:''}); if(rows.length<2) continue; const h=rows[0];
+    const ci={tr:find(h,['tracking','tracking id','tracking number','tracking #'],['tracking']), nm:find(h,['product name','item name'],['product name']), va:find(h,['variation'],['variation']), q:find(h,['quantity','qty'],[]), st:find(h,['order status'],[])};
+    if(ci.tr<0||ci.nm<0){ seen.push('“'+sn+'” — no Tracking / Product Name columns'); continue; }
+    if(!rows.slice(1).some(r=>/^\s*s\s*-\s*\S/i.test(String(r[ci.nm]||'')))){ seen.push('“'+sn+'” — no “s-” products'); continue; }
+    pick={sn,rows,ci}; break; }
+  if(!pick) throw new Error('No tab with Surprise Set sales was found — it needs the columns Tracking and Product Name, and product names that start with “s-”. Tabs checked: '+(seen.join('; ')||'none'));
+  const {rows,ci}=pick; const by=new Map(); let noTrack=0, cancelled=0, other=0, units=0;
+  for(let r=1;r<rows.length;r++){ const row=rows[r]; const pn=String(row[ci.nm]??'').trim(); if(!pn) continue; const qty=ci.q>=0?(parseInt(row[ci.q],10)||1):1; const m=/^s\s*-\s*(\S.*)$/i.exec(pn);
+    if(!m){ other+=qty; continue; } if(ci.st>=0&&/cancel/i.test(String(row[ci.st]||''))){ cancelled+=qty; continue; }
+    if(!String(row[ci.tr]??'').replace(/\s+/g,'')){ noTrack+=qty; continue; }
+    const n=m[1].trim().replace(/\s+/g,' '), v=ci.va>=0?String(row[ci.va]??'').trim():''; const key=norm(n)+'||'+norm(v); const e=by.get(key)||{n,v,q:0}; e.q+=qty; by.set(key,e); units+=qty; }
+  return {file:String(fileName||''),tab:pick.sn,prods:[...by.values()],units,noTrack,cancelled,other}; }
+/* ---- a report name → our product or bundle: name rules of PICK & PACK, then the names saved by 📤 Prepare for export, then the exact name ---- */
+function ckResolve(name,variation,gids){ const r=NRULES[ckRuleKey(name,variation)]||NRULES[ckRuleKey(name,'')];
+  if(r){ if(r.t==='skip') return {t:'skip'}; if(r.t==='bundle'&&BDEFS[r.b]) return {t:'bundle',b:r.b}; if(r.t==='item'&&(INV[r.k]||INV_FB[r.k])) return {t:'item',k:INV[r.k]?r.k:INV_FB[r.k],m:Math.max(1,+r.m||1)}; if(r.t==='bundle'||r.t==='item') return {t:null,why:'its name rule points to a '+(r.t==='bundle'?'bundle':'product')+' that no longer exists'}; }
+  { const list=[]; for(const id in SUBS){ const ex=SUBS[id]&&SUBS[id].export; if(!ex||!ex.lines) continue; for(const lk in ex.lines){ const l=ex.lines[lk]; if(!l||!l.n) continue; const key=ckRuleKey(l.n,l.va||''); if(key===ckRuleKey(name,variation)||key===ckRuleKey(name,'')) list.push({g:id,at:+l.at||+ex.at||0,fk:l.fk||'',b:l.b||''}); } }
+    const mine=list.filter(x=>gids.includes(x.g)); for(const x of (mine.length?mine:list).sort((a,b)=>b.at-a.at)){ if(x.b){ if(BDEFS[x.b]) return {t:'bundle',b:x.b}; continue; } if(x.fk){ const ik=INV_FB[x.fk]||INV_FB[gCanon(x.fk)+'default']||INV_FB[gCanon(x.fk)]||(INV[x.fk]?x.fk:''); if(ik) return {t:'item',k:ik,m:1}; } } }
+  for(const va of [variation,'Default','']){ const k=keyOf(name,va); if(INV[k]) return {t:'item',k,m:1}; }
+  const same=Object.keys(INV).filter(k=>norm(INV[k].name)===norm(name)); if(same.length===1) return {t:'item',k:same[0],m:1};
+  const bd=Object.keys(BDEFS).filter(id=>BDEFS[id]&&norm(BDEFS[id].name)===norm(name)); if(bd.length===1) return {t:'bundle',b:bd[0]};
+  return {t:null}; }
+function ckComp(res,gids){ if(res.t==='item') return {[fbKey(res.k)]:res.m||1}; const d=BDEFS[res.b]||{}; let c=d.items||{}, at=+d.at||0;
+  for(const id of gids){ const bl=(SUBS[id]||{}).bundles||{}; for(const bid in bl){ const x=bl[bid]; if(x&&x.def===res.b&&x.items&&(+x.at||0)>at){ c=x.items; at=+x.at||0; } } }
+  const o={}; for(const k in c) o[k]=+c[k]||1; return o; }
+/* ---- everything the screen shows ---- */
+function ckCompute(){ const group=ckGroup(), games=group.filter(g=>!CK.off.has(g.id)), gids=games.map(g=>g.id), rec=ckRec();
+  const P={},S={},GS={},SC={},LS={},L={},RT={},orig={}; const add=(m,k,n)=>{ n=+n||0; if(!n) return; const c=gCanon(k); m[c]=(m[c]||0)+n; if(!orig[c]||(!INV_FB[orig[c]]&&INV_FB[k])) orig[c]=k; };
+  let lsLoaded=false;
+  games.forEach(g=>{ const s=SUBS[g.id]||g, cl=s.status==='closed'; const pl=plannedOf(g.id,s); for(const k in pl) add(P,k,pl[k]); for(const k in (s.sold||{})) add(GS,k,s.sold[k]); for(const k in (s.scanned||{})) add(SC,k,s.scanned[k]);
+    if(cl){ const r=closedLeftovers(g.id); for(const k in r) add(RT,k,r[k]); } else for(const k in (s.items||{})) add(L,k,s.items[k]);
+    const reps=s.rep||{}, rk=Object.keys(reps).filter(x=>reps[x]);
+    if(rk.length){ lsLoaded=true; rk.forEach(x=>{ const r=reps[x]; for(const k in (r.s||{})) add(LS,k,r.s[k]); for(const bid in (r.b||{})){ const b=(s.bundles||{})[bid]; if(b) for(const k in (b.items||{})) add(LS,k,(+r.b[bid]||0)*(+b.items[k]||1)); } }); }
+    else for(const k in (s.sold||{})) add(LS,k,s.sold[k]); });
+  if(unitsOf(SC)>0) lsLoaded=true;
+  const unknown=[]; let skipped=0;
+  if(rec) (rec.prods||[]).forEach(p=>{ const res=ckResolve(p.n,p.v||'',gids); if(res.t==='skip'){ skipped+=+p.q||0; return; } if(!res.t){ unknown.push({n:p.n,v:p.v||'',q:+p.q||0,why:res.why||''}); return; } const c=ckComp(res,gids); if(!Object.keys(c).length){ unknown.push({n:p.n,v:p.v||'',q:+p.q||0,why:'the bundle is empty'}); return; } for(const k in c) add(S,k,c[k]*(+p.q||0)); });
+  const rows=Object.keys(Object.assign({},P,S,GS,SC,LS,L,RT)).map(c=>{ const k=orig[c]||c, it=itemInfo(k); const r={c,k,it,planned:P[c]||0,sold:rec?(S[c]||0):null,gsold:GS[c]||0,scanned:SC[c]||0,ls:LS[c]||0,left:L[c]||0,ret:RT[c]||0}; r.pending=Math.max(0,r.ls-r.scanned);
+    const f=[]; if(rec){ if(r.sold>r.planned) f.push({t:'err',x:'sold '+fmt(r.sold-r.planned)+' more than planned'}); else if(r.sold<r.planned) f.push({t:'info',x:fmt(r.planned-r.sold)+' not sold'});
+        if(r.scanned>r.sold) f.push({t:'err',x:fmt(r.scanned-r.sold)+' scanned above the report'}); else if(r.scanned<r.sold){ const miss=r.sold-r.scanned-r.pending; if(r.pending) f.push({t:'warn',x:fmt(Math.min(r.pending,r.sold-r.scanned))+' waiting in Pick & Pack'}); if(miss>0) f.push({t:'err',x:fmt(miss)+' sold but not in Pick & Pack'}); }
+        if(r.gsold!==r.sold) f.push({t:'warn',x:'the games hold '+fmt(r.gsold)+' as sold'}); }
+      else { if(r.scanned>r.planned) f.push({t:'err',x:fmt(r.scanned-r.planned)+' scanned above the plan'}); if(r.pending) f.push({t:'warn',x:fmt(r.pending)+' waiting in Pick & Pack'}); }
+    r.flags=f; r.bad=f.some(x=>x.t!=='info'); r.diff=f.length>0; return r; }).filter(r=>r.planned||r.sold||r.scanned||r.left||r.ret||r.gsold||r.ls).sort((a,b)=>a.it.name.localeCompare(b.it.name)||String(a.it.variation||'').localeCompare(String(b.it.variation||'')));
+  const sum=f=>rows.reduce((a,r)=>a+(+r[f]||0),0);
+  return {group,games,gids,rec,rows,unknown,skipped,lsLoaded,open:games.filter(g=>g.status!=='closed'),tot:{planned:sum('planned'),sold:rec?sum('sold'):null,scanned:sum('scanned'),pending:sum('pending'),left:sum('left'),ret:sum('ret')}}; }
+function ckCsv(C){ const dl=(gameDateOf(C.group[0]||{})||{}).label||CK.date; const gn=C.games.map(g=>g.name).join(' + ');
+  const out=[['Date','Platform','Games','Product','Variation','Planned','Sold (report)','Sold (in the games)','Scanned in Pick & Pack','Waiting in Pick & Pack','Left in the games','Returned when closed','Check']];
+  C.rows.forEach(r=>out.push([dl,CK.plat,gn,r.it.name,varOf(r.it.variation),r.planned,r.sold==null?'':r.sold,r.gsold,r.scanned,r.pending,r.left,r.ret,r.flags.length?r.flags.map(f=>f.x).join('; '):(r.sold==null?'no report loaded':'OK')]));
+  C.unknown.forEach(u=>out.push([dl,CK.plat,gn,'s-'+u.n,u.v,'',u.q,'','','','','','not recognised'+(u.why?' — '+u.why:'')]));
+  csv(out,'sales check '+gFileName(dl.replace(/\//g,'-'))+' '+gFileName(CK.plat)+'.csv'); }
+async function ckLoadFile(file){ if(!file||CK.busy) return; if(!CK.plat||!CK.date){ toast('Choose the platform and the date first','warn'); return; } CK.busy=true; renderCheck();
+  try{ const rep=ckReadReport(new Uint8Array(await file.arrayBuffer()),file.name); const key=ckKey(); const rec={at:Date.now(),by:MY_NAME,file:rep.file,tab:rep.tab,prods:rep.prods,units:rep.units,noTrack:rep.noTrack||null,cancelled:rep.cancelled||null,other:rep.other||null,platform:CK.plat,date:CK.date};
+    CK.mem[key]=rec; try{ await R.child('checks/'+key).set(rec); delete CK.mem[key]; CHECKS[key]=rec; }catch(e){ console.warn('check not saved',e); toast('The report is shown, but it could not be saved for the others ('+(e.code||e.message||e)+')','warn',5000); }
+    alog('sales_check_report',{text:CK.plat+' · '+CK.date+' · '+rep.file+' · '+rep.units+' unit(s)'}); toast('Report loaded · '+fmt(rep.units)+' unit(s) in '+rep.prods.length+' product line(s)','ok',2600);
+  }catch(e){ toast(e.message||String(e),'err',8000); } CK.busy=false; renderCheck(); }
+async function ckDropReport(){ const key=ckKey(); if(!confirm('Remove the loaded report from this check?\nThe games and the stock are not changed.')) return; delete CK.mem[key]; try{ await R.child('checks/'+key).remove(); }catch(e){} delete CHECKS[key]; renderCheck(); }
+function ckReturn(C){ const open=C.open; if(!open.length) return; const units=open.reduce((a,g)=>a+unitsOf((SUBS[g.id]||g).items||{}),0);
+  const warn=[]; if(!C.rec) warn.push('No sales report is loaded here — Sold is not checked.'); if(C.tot.pending) warn.push(fmt(C.tot.pending)+' unit(s) are still waiting in Pick & Pack (not scanned).');
+  const gm=C.rec?C.rows.filter(r=>r.gsold!==r.sold):[]; if(gm.length) warn.push('For '+gm.length+' product(s) the games hold a different Sold than this report — the report was not loaded, or was loaded differently, in LIVE STREAM PICK & PACK. What goes back is what the system has inside the games now.');
+  if(C.unknown.length) warn.push(C.unknown.length+' line(s) of the report are not recognised.'); const over=C.rec?C.rows.filter(r=>r.sold>r.planned).length:0; if(over) warn.push(over+' product(s) were sold above the plan.');
+  const d=modal('<h2>↩ Return leftovers · '+esc(CK.plat)+' · '+esc((gameDateOf(open[0])||{}).label||'')+'</h2><p class="sub" style="font-size:13.5px">What is still inside the games goes back to the <b>'+esc(locName(CK_RETURN_TO))+'</b> — wherever a game was built — and the games are closed. A closed game stays in the list of closed games and can be reopened.</p>'+
+    '<div class="card" style="padding:12px 14px">'+open.map(g=>{ const s=SUBS[g.id]||g; return '<div class="row" style="gap:10px;padding:4px 0"><b style="flex:1">'+esc(s.name)+'</b><span class="mono">'+fmt(unitsOf(s.items||{}))+' unit(s)</span><span class="mini">→ '+esc(locName(CK_RETURN_TO))+'</span></div>'; }).join('')+'</div>'+
+    (warn.length?'<div class="note" style="margin-top:12px"><b>Check before you return:</b><br>'+warn.map(w=>'• '+esc(w)).join('<br>')+'</div>':'<div class="note ok" style="margin-top:12px;border-left-color:var(--ok)">Planned, sold and scanned agree, or the differences are leftovers only.</div>')+
+    '<div class="row" style="margin-top:14px"><div class="spacer"></div><button class="btn ghost" id="crX">Cancel</button><button class="btn warn" id="crGo">↩ Return '+fmt(units)+' unit(s) &amp; close '+open.length+' game(s)</button></div>');
+  d.querySelector('#crX').onclick=closeModal; let busy=false;
+  d.querySelector('#crGo').onclick=async()=>{ if(busy) return; busy=true; const b=d.querySelector('#crGo'); b.disabled=true; b.textContent='Returning…'; let n=0, back=0;
+    try{ for(const g of open){ if(!SUBS[g.id]||SUBS[g.id].status==='closed') continue; back+=await subReturnClose(g.id,'sales check',CK_RETURN_TO); n++; }
+      try{ await R.child('checks/'+ckKey()).update({closedAt:Date.now(),closedBy:MY_NAME,returned:back,games:open.map(g=>g.name).join(' + ')}); }catch(e){}
+      alog('sales_check_close',{text:CK.plat+' · '+CK.date+' · '+n+' game(s) closed · '+back+' unit(s) returned'}); closeModal(); toast('↩ '+fmt(back)+' unit(s) returned · '+n+' game(s) closed','ok',4000); renderCheck();
+    }catch(e){ busy=false; closeModal(); toast('Stopped after '+n+' game(s): '+(e.message||e),'err',7000); renderCheck(); } }; }
+function renderCheck(){ const body=$('#ckBody'); if(!body) return; ckWatch(); const all=ckAllGames();
+  const info=all.map(g=>({g,d:gameDateOf(g),p:gamePlatformOf(g)})); const ok=info.filter(x=>x.d&&x.p); const noName=info.filter(x=>x.g.status!=='closed'&&!(x.d&&x.p));
+  const plats=[...new Set(ok.map(x=>x.p))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'}));
+  if(!CK.plat||!plats.some(p=>norm(p)===norm(CK.plat))){ const newest=ok.filter(x=>x.g.status!=='closed').sort((a,b)=>b.d.key-a.d.key)[0]||ok.slice().sort((a,b)=>b.d.key-a.d.key)[0]; CK.plat=newest?newest.p:''; CK.date=newest?String(newest.d.key):''; CK.off=new Set(); }
+  const dm=new Map(); ok.filter(x=>norm(x.p)===norm(CK.plat)).forEach(x=>{ const e=dm.get(x.d.key)||{label:x.d.label,open:0,n:0}; e.n++; if(x.g.status!=='closed') e.open++; dm.set(x.d.key,e); }); const dates=[...dm.entries()].sort((a,b)=>b[0]-a[0]);
+  if(CK.plat&&!dm.has(+CK.date)){ const f=dates.find(x=>x[1].open)||dates[0]; CK.date=f?String(f[0]):''; CK.off=new Set(); }
+  const C=ckCompute(), rec=C.rec, T=C.tot;
+  $('#ckActs').innerHTML='<button class="btn ghost" id="ckCsv" '+(C.rows.length?'':'disabled')+'>⬇ CSV</button><button class="btn warn" id="ckRet" '+(C.open.length?'':'disabled')+' title="What is still inside the games goes back to the Stockroom, and the games are closed">↩ Return leftovers'+(C.open.length?' · close '+C.open.length+' game(s)':'')+'</button>';
+  const q=norm(CK.q); let rows=C.rows; const nd=rows.filter(r=>r.diff).length; if(CK.view==='diff') rows=rows.filter(r=>r.diff); if(q) rows=rows.filter(r=>norm(r.it.name+' '+(r.it.variation||'')).includes(q));
+  const col=t=>t==='err'?'var(--err)':t==='warn'?'var(--warn)':t==='info'?'var(--info)':'var(--ok)';
+  const cell=(v,bad,t)=>'<td class="num"><b'+(bad?' style="color:'+col(t)+'"':'')+'>'+v+'</b></td>';
+  const tr=r=>{ const soldBad=rec&&r.sold!==r.planned, scBad=rec?(r.scanned!==r.sold||r.pending>0):(r.pending>0||r.scanned>r.planned);
+    const pp='<b style="color:'+(scBad?col(r.scanned>(rec?r.sold:r.planned)||(rec&&r.sold-r.scanned-r.pending>0)?'err':'warn'):(r.scanned?'var(--ok)':'var(--faint)'))+'">'+fmt(r.scanned)+' scanned</b>'+(r.pending?' <span style="color:var(--warn)">/ '+fmt(r.pending)+' pending</span>':'');
+    return '<tr'+(r.bad?' style="background:rgba(214,84,84,.07)"':r.diff?' style="background:rgba(90,150,230,.05)"':'')+'><td><div class="row" style="gap:10px;flex-wrap:nowrap">'+img(r.it.image)+'<div><b>'+nm(r.it)+'</b><div class="mini">'+esc(varOf(r.it.variation))+'</div></div></div></td>'+
+      cell(fmt(r.planned),false)+(rec?cell(fmt(r.sold),soldBad,r.sold>r.planned?'err':'info'):'<td class="num mini">—</td>')+'<td class="num" style="white-space:nowrap">'+pp+'</td>'+
+      '<td class="num">'+(r.left||!r.ret?'<b'+(r.left<0?' style="color:var(--err)"':'')+'>'+fmt(r.left)+'</b>':'')+(r.ret?'<div class="mini">'+fmt(r.ret)+' returned</div>':'')+'</td>'+
+      '<td style="white-space:normal;min-width:230px">'+(r.flags.length?r.flags.map(f=>'<span class="badge '+(f.t==='info'?'info':f.t==='warn'?'warn':'err')+'" style="display:inline-block;margin:1px 3px 1px 0;white-space:normal">'+esc(f.x)+'</span>').join(''):(rec?'<span class="badge ok">OK</span>':''))+'</td></tr>'; };
+  const dateLabel=(dm.get(+CK.date)||{}).label||'';
+  body.innerHTML=
+    '<p class="sub" style="font-size:13.5px;margin:0 0 12px">After a stream: choose the platform and the date, load the sales report (the same file that makes the shift in LIVE STREAM PICK &amp; PACK) and compare what was <b>planned</b>, <b>sold</b> and <b>scanned by the packers</b>. All games of that platform and date are added together. When everything is checked, <b>↩ Return leftovers</b> sends what is left back to the Stockroom and closes the games.</p>'+
+    (plats.length?'<div class="card" style="padding:14px;margin-bottom:12px"><div class="row" style="gap:10px;align-items:center;flex-wrap:wrap">'+
+      '<select class="sel" id="ckPlat" title="The platform is read from the end of the game name">'+plats.map(p=>'<option value="'+esc(p)+'"'+(norm(p)===norm(CK.plat)?' selected':'')+'>'+esc(p)+'</option>').join('')+'</select>'+
+      '<select class="sel" id="ckDate" title="The date is read from the start of the game name">'+dates.map(([k,e])=>'<option value="'+k+'"'+(String(k)===CK.date?' selected':'')+'>'+esc(e.label)+' · '+(e.open?e.open+' open':'closed')+(e.n>e.open&&e.open?' + '+(e.n-e.open)+' closed':'')+'</option>').join('')+'</select>'+
+      '<button class="btn primary" id="ckPick" '+(CK.busy||!C.group.length?'disabled':'')+'>'+(CK.busy?'Reading…':rec?'📄 Load the report again':'📄 Load sales report')+'</button><input type="file" id="ckFile" accept=".xlsx,.xls,.csv" class="hide">'+
+      (rec?'<span class="mini" style="flex:1;min-width:220px">📄 <b style="color:var(--ink)">'+esc(rec.file||'report')+'</b>'+(rec.tab?' · tab '+esc(rec.tab):'')+' · '+fmt(rec.units)+' unit(s) · loaded '+esc(fmtTime(rec.at))+' by '+esc(rec.by||'')+(rec.closedAt?' · leftovers returned '+esc(fmtTime(rec.closedAt))+' by '+esc(rec.closedBy||''):'')+' <a href="#" id="ckDrop" style="margin-left:6px">remove</a></span>':'<span class="mini" style="flex:1;min-width:220px">No report loaded for this platform and date yet — Sold shows “—”.</span>')+'</div>'+
+      (C.group.length?'<div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center"><span class="mini">Games in this check:</span>'+C.group.map(g=>'<button class="chip'+(CK.off.has(g.id)?'':' on')+'" data-ckg="'+g.id+'" title="Tap to leave this game out of the check / put it back">'+(CK.off.has(g.id)?'☐':'☑')+' '+esc(g.name)+(g.status==='closed'?' <span class="n">closed</span>':'')+'</button>').join('')+'</div>':'')+'</div>':'')+
+    (noName.length?'<div class="note" style="margin:0 0 12px">'+noName.length+' open game(s) cannot be checked — the name must start with the date and end with the platform: '+noName.slice(0,6).map(x=>'<b>'+esc(x.g.name)+'</b>').join(', ')+(noName.length>6?'…':'')+'. Rename them inside the game (✎ Rename).</div>':'')+
+    (!plats.length?'<div class="empty">No games with a date and a platform in the name yet.</div>':!C.games.length?'<div class="empty">'+(C.group.length?'Every game is left out — tick a game above.':'No games for this platform and date.')+'</div>':
+      '<div class="kvs"><div class="kv"><div class="n">'+fmt(T.planned)+'</div><div class="l">planned · '+C.games.length+' game(s)</div></div><div class="kv'+(rec&&T.sold===T.planned?' ok':'')+'"><div class="n">'+(rec?fmt(T.sold):'—')+'</div><div class="l">sold · from the report</div></div><div class="kv'+(rec&&T.scanned===T.sold&&!T.pending?' ok':T.pending||(rec&&T.scanned!==T.sold)?' warn':'')+'"><div class="n">'+fmt(T.scanned)+(T.pending?'<span style="font-size:15px;color:var(--warn)"> / '+fmt(T.pending)+' pending</span>':'')+'</div><div class="l">scanned in Pick &amp; Pack</div></div><div class="kv"><div class="n">'+fmt(T.left)+'</div><div class="l">left in the games'+(T.ret?' · '+fmt(T.ret)+' returned':'')+'</div></div></div>'+
+      (!C.lsLoaded?'<div class="note info" style="margin:0 0 12px">Nothing for these games has come from LIVE STREAM PICK &amp; PACK yet — the report is not loaded there, or the shift is not linked to these games.</div>':'')+
+      '<div class="row"><div class="seg" id="ckView"><button data-v="all" class="'+(CK.view==='all'?'on':'')+'">All · '+C.rows.length+'</button><button data-v="diff" class="'+(CK.view==='diff'?'on':'')+'">Differences · '+nd+'</button></div><input id="ckQ" class="tinput" style="max-width:300px" placeholder="Filter the list…" value="'+esc(CK.q)+'" autocomplete="off"></div>'+
+      '<div class="tscroll" style="max-height:none;margin-top:10px"><table id="ckTbl"><thead><tr><th>Product</th><th class="num" title="What the games were built with — all games of this platform and date together">Planned</th><th class="num" title="From the sales report loaded here: “s-” products with a tracking id, cancelled orders left out. Bundles are counted as their products.">Sold · report</th><th class="num" title="Scanned by the packers in LIVE STREAM PICK &amp; PACK / still waiting in their shift">Pick &amp; Pack</th><th class="num" title="Inside the games now — this is what ↩ Return leftovers sends back">Left</th><th>Check</th></tr></thead><tbody>'+
+        (rows.length?rows.map(tr).join(''):'<tr><td colspan="6"><div class="empty" style="padding:18px">'+(C.rows.length?(CK.view==='diff'&&!q?'No differences — planned, sold and scanned agree.':'Nothing matches the filter.'):'The games are empty.')+'</div></td></tr>')+'</tbody></table></div>'+
+      (C.unknown.length?'<div class="note" style="border-left-color:var(--err)"><b>'+C.unknown.length+' line(s) of the report are not recognised</b> — they are not in Sold above. Match the name in LIVE STREAM PICK &amp; PACK (🔗 Name rules) — this list updates by itself.<div class="tscroll" style="max-height:220px;margin-top:8px"><table><thead><tr><th>Name in the report</th><th>Variation</th><th class="num">Units</th></tr></thead><tbody>'+C.unknown.map(u=>'<tr><td><span class="mono">s-</span>'+esc(u.n)+(u.why?'<div class="mini">'+esc(u.why)+'</div>':'')+'</td><td class="mini">'+esc(u.v)+'</td><td class="num"><b>'+fmt(u.q)+'</b></td></tr>').join('')+'</tbody></table></div></div>':'')+
+      (rec&&(rec.noTrack||rec.cancelled||C.skipped)?'<p class="mini" style="margin-top:10px">Not counted, as in LIVE STREAM PICK &amp; PACK: '+[rec.cancelled?fmt(rec.cancelled)+' unit(s) of cancelled orders':'',rec.noTrack?fmt(rec.noTrack)+' unit(s) without a tracking id':'',C.skipped?fmt(C.skipped)+' unit(s) set to “not imported” by a name rule':''].filter(Boolean).join(' · ')+'.</p>':''));
+  $$('#ckTbl td img').forEach(i=>{ i.style.width='40px'; i.style.height='40px'; i.style.borderRadius='8px'; i.style.objectFit='cover'; });
+  const pl=$('#ckPlat'); if(pl) pl.onchange=()=>{ CK.plat=pl.value; CK.date=''; CK.off=new Set(); renderCheck(); }; const dt=$('#ckDate'); if(dt) dt.onchange=()=>{ CK.date=dt.value; CK.off=new Set(); renderCheck(); };
+  const fi=$('#ckFile'), pk=$('#ckPick'); if(pk) pk.onclick=()=>fi.click(); if(fi) fi.onchange=()=>{ const f=fi.files[0]; fi.value=''; ckLoadFile(f); };
+  const dr=$('#ckDrop'); if(dr) dr.onclick=e=>{ e.preventDefault(); ckDropReport(); };
+  $$('#ckBody [data-ckg]').forEach(b=>b.onclick=()=>{ const id=b.dataset.ckg; if(CK.off.has(id)) CK.off.delete(id); else CK.off.add(id); renderCheck(); });
+  $$('#ckView [data-v]').forEach(b=>b.onclick=()=>{ CK.view=b.dataset.v; renderCheck(); });
+  const fq=$('#ckQ'); if(fq) fq.addEventListener('input',()=>{ CK.q=fq.value; const p=fq.selectionStart; renderCheck(); const n=$('#ckQ'); if(n){ n.focus(); try{ n.setSelectionRange(p,p); }catch(e){} } });
+  $('#ckCsv').onclick=()=>ckCsv(C); $('#ckRet').onclick=()=>ckReturn(C); }
+
 /* ============================================================
    GAME · SALES REPORT — after the stream: type what was sold (from the platform's report),
    recount what came back, return the leftovers (all, or product by product).
@@ -2000,7 +2190,7 @@ function renderLoc(){
   $('#lcDisplay').classList.toggle('hide',curLoc==='warehouse'||l.id===SLAB_LOC||isStreamer());
   { const noDisp=curLoc==='warehouse'||l.id===SLAB_LOC; $('#lcTabs [data-t="disp"]').classList.toggle('hide',noDisp); if(lcTab==='disp'&&noDisp) lcTab='stock'; const nd=subsAt(curLoc).filter(x=>x.kind==='display').length; $('#lcTabs [data-t="disp"]').textContent='🪟 Displays'+(nd?' · '+nd:''); }
   if(l.id===SLAB_LOC){ $('#lcNewSub').classList.add('hide'); $('#lcGame').classList.add('hide'); }
-  $('#lcBundles').classList.toggle('hide',!PLAN_LOCS.includes(l.id)||isStreamer());
+  $('#lcBundles').classList.toggle('hide',!PLAN_LOCS.includes(l.id)||isStreamer()); $('#lcCheck').classList.toggle('hide',!PLAN_LOCS.includes(l.id)||isStreamer());
   $$('#lcTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===lcTab));
   /* drop targets: other locations + sub-locations here */
   $('#lcDrop').innerHTML=''; $('#lcDrop').classList.add('hide');
@@ -2263,7 +2453,7 @@ $('#camClose').onclick=closeCam;
 /* ============================================================
    ROUTER + WIRING
    ============================================================ */
-function renderCurrent(){ if(!MY_NAME) return; if((screen==='disc'||screen==='history'||screen==='import')&&!isAdmin()){ goMenu(); return; } if(screen==='menu') renderMenu(); else if(screen==='loc') renderLoc(); else if(screen==='overview') renderOverview(); else if(screen==='disc') renderDisc(); else if(screen==='history') renderHistory(); else if(screen==='game') renderGame(); else if(screen==='bundles') renderBundles(); else if(screen==='games'){ const a=document.activeElement; if(!(a&&a.closest&&a.closest('.gbar')&&a.tagName==='INPUT')) renderGames(); } else if(screen==='import') renderImport(); }
+function renderCurrent(){ if(!MY_NAME) return; if((screen==='disc'||screen==='history'||screen==='import')&&!isAdmin()){ goMenu(); return; } if(screen==='menu') renderMenu(); else if(screen==='loc') renderLoc(); else if(screen==='overview') renderOverview(); else if(screen==='disc') renderDisc(); else if(screen==='history') renderHistory(); else if(screen==='game') renderGame(); else if(screen==='bundles') renderBundles(); else if(screen==='games'){ const a=document.activeElement; if(!(a&&a.closest&&a.closest('.gbar')&&a.tagName==='INPUT')) renderGames(); } else if(screen==='check'){ const a=document.activeElement; if(!_modal&&!(a&&a.closest&&a.closest('#ckBody')&&(a.tagName==='INPUT'||a.tagName==='SELECT'))) renderCheck(); } else if(screen==='import') renderImport(); }
 function goMenu(){ show('menu'); renderMenu(); }
 /* links from other apps: #loc/<id>/<tab> · #game/<subId> */
 function applyHash(){ if(!MY_NAME) return; const m=/^#loc\/([a-z0-9]+)(?:\/(stock|subs|disp|sales|days|log))?$/.exec(location.hash||''); if(m&&LOC_BY_ID[m[1]]){ openLoc(m[1]); if(m[2]){ lcTab=m[2]; renderLoc(); } return; } const g=/^#game\/(.+)$/.exec(location.hash||''); if(g&&SUBS[decodeURIComponent(g[1])]) openGame(decodeURIComponent(g[1]),'menu'); }
@@ -2272,6 +2462,7 @@ $('#homeBtn').onclick=goMenu; $('#lcBack').onclick=goMenu; $('#ovBack').onclick=
 
 $('#mOverview').onclick=()=>{ show('overview'); renderOverview(); }; $('#mDisc').onclick=()=>{ if(!isAdmin()) return; show('disc'); renderDisc(); }; $('#mHistory').onclick=()=>{ if(!isAdmin()) return; show('history'); renderHistory(); };
 $('#mImport').onclick=()=>{ if(!isAdmin()) return; show('import'); $('#imDay').value=$('#imDay').value||dayOf(Date.now()); renderImport(); }; $('#imBack').onclick=goMenu; buildImportFields(); $('#imDay').addEventListener('change',renderImport); $('#imCsv').onclick=exportStockCsv;
+$('#gsCheck').onclick=()=>openCheck('games'); $('#lcCheck').onclick=()=>openCheck('loc'); $('#ckBack').onclick=()=>{ if(ckBackTo==='game'&&SUBS[curGame]){ show('game'); renderGame(); } else if(ckBackTo==='loc'&&curLoc){ show('loc'); renderLoc(); } else openGames(); };
 $('#mGame').onclick=openGames; $('#gsBack').onclick=goMenu; $('#gsPlan').onclick=openPlanGame; $('#gsGuide').onclick=openNamingGuide; $('#lcGame').onclick=openPlanGame; $('#mBundles').onclick=()=>openBundles('menu'); $('#lcBundles').onclick=()=>openBundles('loc'); $('#mNaming').onclick=openNamingGuide; $('#bdGuide').onclick=openNamingGuide; $('#bdBack').onclick=()=>{ if(bdBackTo==='game'&&SUBS[curGame]){ show('game'); renderGame(); } else if(bdBackTo==='loc'&&curLoc){ show('loc'); renderLoc(); } else goMenu(); }; $('#bdNew').onclick=()=>editBundleDef(null); $('#bdQ').addEventListener('input',e=>{ bdQ=e.target.value; renderBundles(); }); $('#mBoxes').onclick=openBoxSettings;
 $('#gmBack').onclick=()=>{ if(gmBackTo==='games') openGames(); else if(gmBackTo==='loc'&&curLoc){ show('loc'); lcTab='subs'; renderLoc(); } else goMenu(); };
 $('#mReload').onclick=()=>{ if(isAdmin()) loadInventory(true); };
