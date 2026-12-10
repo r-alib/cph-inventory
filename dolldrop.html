@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>DOLLDROP SURPRISE SET · CPH INVENTORY</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-auth-compat.js"></script>
+<script src="https://r-alib.github.io/calipoke-admin/calipoke-auth.js"></script>
+<script src="https://r-alib.github.io/calipokestation/reserve.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0E1116; --panel:#161A21; --panel2:#1C2129; --raised:#222936; --border:#262D38; --line:#2C3543;
+  --ink:#E6EAF0; --muted:#8A94A3; --faint:#5A6472;
+  --accent:#21C063; --ok:#21C063; --warn:#F2B14C; --err:#F0524D; --info:#4C9AF2; --sub:#A98BF5;
+  --r:14px; --r-sm:9px;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,monospace; --disp:'Space Grotesk',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box} html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button{font-family:inherit;cursor:pointer;color:inherit} input,select,textarea{font-family:inherit;color:inherit}
+.hide{display:none!important} .mono{font-family:var(--mono)} .spacer{flex:1}
+header{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;padding:10px 16px;background:rgba(14,17,22,.92);border-bottom:1px solid var(--border);backdrop-filter:blur(8px)}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--disp);font-weight:700;letter-spacing:-.01em}
+.brand small{display:block;font-family:var(--body);font-weight:500;font-size:11px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.brandlogo{height:30px;width:auto;max-width:160px;object-fit:contain;display:block;mix-blend-mode:screen}
+.brandlogo.xl{height:110px;max-width:80vw;margin:0 auto}
+.dot{width:11px;height:11px;border-radius:3px;background:var(--accent);box-shadow:0 0 12px var(--accent)} .dot.big{width:16px;height:16px;border-radius:5px}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;background:var(--panel);border:1px solid var(--border);border-radius:99px;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.pill b{color:var(--ink);font-family:var(--mono);font-weight:700}
+.pill .led{width:8px;height:8px;border-radius:50%;background:var(--faint)} .pill.on .led{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.iconbtn{background:var(--panel);border:1px solid var(--border);color:var(--muted);width:38px;height:38px;border-radius:10px;font-size:16px;display:grid;place-items:center}
+.iconbtn:hover{color:var(--ink);border-color:var(--line)}
+main{max-width:1280px;margin:0 auto;padding:20px 16px 120px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:11px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-weight:600;font-size:14px;transition:.15s;white-space:nowrap}
+.btn:hover{border-color:var(--faint)} .btn.primary{background:var(--accent);border-color:var(--accent);color:#06210F} .btn.primary:hover{filter:brightness(1.07)}
+.btn.ghost{background:transparent} .btn.danger{color:var(--err);border-color:#3a2730} .btn.danger:hover{background:#1f1417}
+.btn.warn{color:var(--warn);border-color:#5a4a1c} .btn:disabled{opacity:.4;cursor:not-allowed} .btn.sm{padding:7px 12px;font-size:13px;border-radius:9px} .btn.lg{padding:14px 22px;font-size:16px}
+.eyebrow{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);font-weight:600;margin-bottom:8px}
+h1{font-family:var(--disp);font-weight:700;font-size:26px;letter-spacing:-.02em;margin:0 0 6px} h2{font-family:var(--disp);font-weight:600;font-size:19px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0} .mini{font-size:12.5px;color:var(--muted)} .mini b{color:var(--ink)}
+.tinput{flex:1;min-width:180px;background:var(--bg);border:1.5px solid var(--line);border-radius:11px;color:var(--ink);font-family:var(--mono);font-size:14px;padding:11px 13px;outline:none}
+.tinput:focus{border-color:var(--accent)} textarea.tinput{font-family:var(--body);min-height:70px;resize:vertical;width:100%}
+.sel{background:var(--bg);border:1.5px solid var(--line);border-radius:11px;color:var(--ink);font-family:var(--body);font-size:14px;padding:10px 12px;outline:none;min-width:160px} .sel:focus{border-color:var(--accent)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center} .topbar{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.namegate{position:fixed;inset:0;z-index:120;background:var(--bg);display:grid;place-items:center;padding:20px}
+.namegate .box{width:min(420px,94vw);text-align:center} .namegate .tinput{width:100%;text-align:center;font-size:18px;margin:14px 0 12px}
+.gatebrand{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:14px}
+.gatetitle{font-family:var(--disp);font-weight:700;font-size:24px;margin-top:4px} .gatesub{font-size:12px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.menuhead{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 0 20px}
+.menutitle{font-family:var(--disp);font-weight:700;font-size:32px;letter-spacing:.03em;margin:14px 0 5px} .menusub{color:var(--muted);font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.tile{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;text-align:left;position:relative;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:17px 18px;color:var(--ink);transition:.15s}
+.tile:hover{border-color:var(--accent);background:#11201a;transform:translateY(-2px)} .tile.dropon{border-color:var(--accent);background:#11211a;box-shadow:0 0 0 2px var(--accent)}
+.tile .micon{width:54px;height:54px;border-radius:15px;background:var(--panel2);border:1px solid var(--border);display:grid;place-items:center;font-size:27px}
+.tile .mname{font-family:var(--disp);font-weight:700;font-size:16.5px;letter-spacing:.03em} .tile .mdesc{font-size:13px;color:var(--muted);margin-top:3px}
+.tile .mgo{color:var(--faint);font-size:19px} .tile .kpi{font-family:var(--mono);font-weight:700;font-size:18px;color:var(--ink)}
+.tile .kpi small{display:block;font-family:var(--body);font-weight:500;font-size:11px;color:var(--faint)}
+.tile.wide{grid-column:1/-1}
+.badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:7px;letter-spacing:.04em} .badge.info{background:#15233a;color:var(--info)} .badge.warn{background:#2b2412;color:var(--warn)} .badge.ok{background:#13301f;color:var(--ok)} .badge.err{background:#2a1116;color:var(--err)} .badge.sub{background:#231a3a;color:var(--sub)} .badge.muted{background:var(--raised);color:var(--muted)}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{background:none;border:none;padding:8px 13px;border-radius:8px;font-weight:600;font-size:13.5px;color:var(--muted)} .seg button.on{background:var(--raised);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.chipbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:13px;font-weight:600;color:var(--ink)}
+.chip:hover{border-color:var(--accent)} .chip.on{border-color:var(--ok);background:rgba(46,160,90,.12)} .chip.dropon{border-color:var(--accent);background:#11211a;box-shadow:0 0 0 2px var(--accent)}
+.chip .n{font-size:11px;color:var(--faint);font-family:var(--mono)} .chip.sub{border-color:#3a2d5c}
+.list{display:flex;flex-direction:column;gap:9px;margin-top:12px}
+.irow{display:grid;grid-template-columns:56px 1fr auto auto;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--border);border-radius:var(--r-sm);padding:10px 13px;user-select:none}
+.irow img{width:56px;height:56px;border-radius:9px;object-fit:cover;background:var(--raised);border:1px solid var(--border);cursor:zoom-in}
+.irow .nm{font-weight:600;font-size:15px;line-height:1.25} .irow .vr{font-size:12.5px;color:var(--muted);margin-top:2px}
+.irow .q{font-family:var(--mono);font-weight:700;font-size:20px;text-align:right;min-width:60px} .irow .q small{display:block;font-family:var(--body);font-size:10.5px;color:var(--faint);font-weight:500}
+.irow .selimg{display:flex;align-items:center;gap:10px} .irow .rowchk{width:20px;height:20px;accent-color:var(--accent);cursor:pointer;flex:0 0 auto} .irow.picked{border-color:var(--accent);background:#13251c}
+.irow:has(.selimg){grid-template-columns:auto 1fr auto auto}
+.bulkbar{position:sticky;top:8px;z-index:6;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#13251c;border:1px solid var(--accent);border-radius:12px;padding:10px 14px;margin:10px 0}
+.irow .qwrap{display:flex;align-items:center;gap:14px;justify-content:flex-end} .irow .held{display:flex;flex-direction:column;gap:2px;align-items:flex-end;opacity:.5;font-family:var(--mono);font-size:12.5px;white-space:nowrap} .irow .held b{font-weight:700}
+.irow .q.neg{color:var(--err)} .irow .q.res{color:var(--warn)}
+.irow.drag{opacity:.5} .irow .grip{color:var(--faint);cursor:grab;font-size:16px;padding:0 4px}
+.irow .acts{display:flex;gap:6px}
+.dragghost{position:fixed;z-index:400;pointer-events:none;padding:8px 12px;border-radius:10px;background:var(--accent);color:#06210F;font-weight:700;font-size:13px;box-shadow:0 12px 30px -10px #000;transform:translate(12px,12px);white-space:nowrap}
+.dragghost.none{background:var(--raised);color:var(--muted)}
+body.dragging,body.dragging *{cursor:grabbing!important}
+table{width:100%;border-collapse:collapse;font-size:13.5px} th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--border);vertical-align:middle;white-space:nowrap}
+th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--panel2);z-index:1}
+td.num,th.num{text-align:right;font-family:var(--mono)} td.name{white-space:normal;min-width:200px}
+.tscroll{max-height:66vh;overflow:auto;border:1px solid var(--border);border-radius:var(--r);background:var(--panel);margin-top:12px}
+tr.bad td{background:#1c1316} tr.bad .d{color:var(--err);font-weight:700} tr.good .d{color:var(--ok)} tr.miss td{background:#1a1710} tr.miss .d{color:var(--warn)}
+.empty{text-align:center;color:var(--muted);padding:34px 20px;border:1px dashed var(--line);border-radius:var(--r)}
+.kvs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:8px 0 14px}
+.kv{background:var(--panel2);border:1px solid var(--border);border-radius:var(--r-sm);padding:12px 14px} .kv .n{font-family:var(--mono);font-weight:700;font-size:24px} .kv .l{font-size:12px;color:var(--muted);margin-top:2px}
+.stile.gsel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset} .stile .gck{font-size:22px;line-height:1}
+.kv.ok .n{color:var(--ok)} .kv.warn .n{color:var(--warn)} .kv.err .n{color:var(--err)} .kv.info .n{color:var(--info)}
+.note{background:var(--panel2);border:1px solid var(--border);border-left:3px solid var(--warn);border-radius:var(--r-sm);padding:11px 14px;font-size:13.5px;color:var(--muted);margin-top:12px} .note b{color:var(--ink)} .note.info{border-left-color:var(--info)} .note.err{border-left-color:var(--err)} .note.ok{border-left-color:var(--accent)}
+.modal{position:fixed;inset:0;z-index:220;background:rgba(4,6,10,.84);display:grid;place-items:center;padding:18px}
+.mbox{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px} .mbox.wide{width:min(820px,96vw)}
+.fld{display:flex;flex-direction:column;gap:6px;margin-top:12px} .fld label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-weight:700} .fld .tinput,.fld .sel{width:100%}
+.bigqty{width:100%;text-align:center;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;color:var(--ink);font-family:var(--mono);font-weight:700;font-size:34px;padding:12px;outline:none;margin:6px 0 4px} .bigqty:focus{border-color:var(--accent)}
+.route{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-weight:700;font-size:16px;margin-top:12px;flex-wrap:wrap} .route span{background:var(--raised);border:1px solid var(--line);border-radius:9px;padding:6px 11px} .route i{color:var(--accent);font-style:normal}
+.pcard{display:flex;gap:14px;align-items:center;background:var(--panel2);border:1px solid var(--border);border-radius:var(--r-sm);padding:12px;margin:12px 0}
+.pcard img{width:84px;height:84px;border-radius:11px;object-fit:cover;background:var(--raised);border:1px solid var(--border)} .pcard .cn{font-family:var(--disp);font-weight:600;font-size:18px;line-height:1.2} .pcard .cv{font-size:13px;color:var(--muted);margin-top:3px}
+.mlist{display:flex;flex-direction:column;gap:7px;max-height:50vh;overflow:auto;margin-top:12px;padding-right:4px}
+.mpick{display:grid;grid-template-columns:44px 1fr auto;gap:11px;align-items:center;text-align:left;background:var(--panel2);border:1px solid var(--border);border-radius:var(--r-sm);padding:8px 10px;color:var(--ink)} .mpick:hover{border-color:var(--accent);background:#11211a}
+.mpick img{width:44px;height:44px;border-radius:8px;object-fit:cover;background:var(--raised)} .mpick .pn{font-weight:600;font-size:14px;line-height:1.2} .mpick .pv{font-size:11.5px;color:var(--muted);font-family:var(--mono)} .mpick .pt{font-size:12px;color:var(--faint);font-family:var(--mono);text-align:right} .mpick .pt.here{color:var(--accent)}
+.scanwrap{border-radius:var(--r);border:1px solid var(--border);background:var(--panel);overflow:visible;position:relative;z-index:20;margin-bottom:12px}
+.scanhead{border-radius:var(--r) var(--r) 0 0}
+.sugg{display:flex;flex-direction:column;gap:4px} .sugg .mpick{width:100%}
+.scanhead{display:flex;align-items:center;gap:10px;padding:8px 16px;border-bottom:1px solid var(--border);background:var(--panel2)}
+.mode{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;padding:4px 9px;border-radius:7px;color:var(--warn);background:#2a2113} .mode.label{color:var(--info);background:#15233a}
+.scanrow{display:flex;align-items:center;gap:10px;padding:12px 16px;flex-wrap:wrap} .scanrow input{flex:1;min-width:200px;background:var(--bg);border:1.5px solid var(--line);border-radius:11px;color:var(--ink);font-family:var(--mono);font-weight:700;font-size:17px;padding:12px 14px;outline:none} .scanrow input:focus{border-color:var(--accent)}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:var(--raised);border:1px solid var(--line);border-radius:12px;box-shadow:0 20px 50px -16px #000;max-height:50vh;overflow:auto;padding:5px}
+.qi{width:76px;text-align:center;background:var(--bg);border:1.5px solid var(--line);border-radius:9px;color:var(--ink);font-family:var(--mono);font-weight:700;font-size:16px;padding:8px 2px;outline:none} .qi:focus{border-color:var(--accent)} .qi.diff{border-color:var(--err);color:var(--err)} .qi.same{border-color:var(--ok)}
+.logrow{display:grid;grid-template-columns:120px 1fr auto;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13.5px;align-items:center} .logrow .lt{font-family:var(--mono);font-size:12px;color:var(--faint)} .logrow .lq{font-family:var(--mono);font-weight:700}
+.k-transfer{color:var(--info)} .k-sale{color:var(--ok)} .k-adjust{color:var(--warn)} .k-sub{color:var(--sub)} .k-recv{color:var(--accent)}
+.lightbox{position:fixed;inset:0;z-index:300;background:rgba(4,6,10,.86);display:grid;place-items:center;padding:20px;cursor:zoom-out} .lightbox img{width:500px;height:500px;max-width:92vw;max-height:82vh;object-fit:contain;background:#0e1116;border:1px solid var(--border);border-radius:14px}
+#toasts{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:390;display:flex;flex-direction:column;gap:9px;width:min(520px,92vw)}
+.toast{display:flex;align-items:center;gap:11px;padding:12px 15px;border-radius:12px;background:var(--panel2);border:1px solid var(--border);box-shadow:0 16px 40px -16px #000;animation:tin .2s;font-size:14px}
+.toast .ic{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-weight:700} .toast.ok .ic{background:#13301f;color:var(--ok)} .toast.err .ic{background:#311518;color:var(--err)} .toast.warn .ic{background:#2b2412;color:var(--warn)} .toast.info .ic{background:#152338;color:var(--info)}
+@keyframes tin{from{transform:translateY(10px);opacity:0}}
+.cammodal{position:fixed;inset:0;z-index:250;background:#05070b;display:flex;flex-direction:column} .camhead{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--panel)} .camstage{position:relative;flex:1;display:grid;place-items:center;overflow:hidden;background:#000} #camView{width:100%;height:100%} #camView video{width:100%!important;height:100%!important;object-fit:cover!important}
+.subcard{background:var(--panel);border:1px solid #3a2d5c;border-radius:var(--r);padding:14px 16px;margin-top:10px} .subcard .sh{display:flex;align-items:center;gap:10px;flex-wrap:wrap} .subcard .sn{font-family:var(--disp);font-weight:700;font-size:17px;color:var(--sub)}
+.daybar{display:flex;gap:8px;align-items:center;flex-wrap:wrap} .daybar input[type=date]{background:var(--bg);border:1.5px solid var(--line);border-radius:10px;color:var(--ink);padding:8px 10px;font:inherit;color-scheme:dark}
+.k-openbox{color:var(--warn)} .k-sale{color:var(--ok)}
+.withside{display:grid;grid-template-columns:230px 1fr;gap:16px;align-items:start} .dropside{position:sticky;top:12px;display:flex;flex-direction:column;gap:8px;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:12px;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;-webkit-overflow-scrolling:touch} .dropside>*{flex:0 0 auto} .dropside .chip{display:block;text-align:left;padding:10px 12px;font-size:13.5px} .mainside{min-width:0} @media (max-width:760px){ .withside{grid-template-columns:1fr} .dropside{position:static;flex-direction:row;flex-wrap:wrap;max-height:42vh} .dropside .chip{display:inline-block} }
+.stiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px} .stile{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:var(--panel);border:1px solid #3a2d5c;border-radius:var(--r);padding:14px 16px;cursor:pointer;user-select:none;transition:.15s} .stile:hover{border-color:var(--sub);transform:translateY(-2px)} .stile.on{background:#1a1530;box-shadow:0 0 0 2px var(--sub)} .stile .st-ic{width:46px;height:46px;border-radius:12px;background:var(--panel2);border:1px solid var(--border);display:grid;place-items:center;font-size:24px} .stile .st-n{font-family:var(--disp);font-weight:700;font-size:15.5px;color:var(--sub)} .stile .st-m{font-size:12.5px;color:var(--muted);margin-top:3px} .stile .st-go{color:var(--faint);font-size:18px}
+.bigacts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px} .bigacts .btn{padding:22px 16px;font-size:19px;border-radius:14px} .bigacts.three{grid-template-columns:1fr 1fr 1fr} @media (max-width:640px){ .bigacts.three{grid-template-columns:1fr} }
+.imgrid{display:grid;grid-template-columns:2fr repeat(6,1fr);gap:10px} .imcol label{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px} .imcol textarea{width:100%;min-height:200px;font-family:var(--mono);font-size:12.5px;line-height:1.5;white-space:pre;resize:vertical} @media (max-width:900px){ .imgrid{grid-template-columns:1fr 1fr 1fr} }
+td.editable{cursor:pointer} td.editable:hover{background:#1a2338;box-shadow:inset 0 0 0 1px var(--info);border-radius:6px}
+.ltag{display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.06em;padding:1px 6px;border-radius:5px;vertical-align:middle;margin-left:4px;background:var(--raised);color:var(--muted);border:1px solid var(--border)} .ltag.eng{color:#7FB4F2;border-color:#2b4d73} .ltag.jpn{color:#F28B9B;border-color:#6b2f3a} .ltag.chn{color:#F2C15F;border-color:#6b5420}
+.thumb{width:34px;height:34px;border-radius:7px;object-fit:cover;background:var(--raised);border:1px solid var(--border);cursor:zoom-in;display:block} td .thumb{margin:-4px 0}
+.gstat{font-size:11px;font-weight:700;padding:3px 9px;border-radius:7px;letter-spacing:.06em;text-transform:uppercase}
+.gstat.open{display:none} .gstat.planning{background:#15233a;color:var(--info)} .gstat.ready{background:#13301f;color:var(--ok)} .gstat.live{background:#2a1116;color:var(--err);animation:pulse 1.4s infinite} .gstat.ended{background:var(--raised);color:var(--muted)} .gstat.closed{background:var(--raised);color:var(--faint)}
+@keyframes pulse{50%{opacity:.55}}
+.bcard{background:var(--panel);border:1px solid #3a2d5c;border-radius:var(--r-sm);padding:11px 13px;display:flex;gap:12px;align-items:center;flex-wrap:wrap} .bcard .bn{font-family:var(--disp);font-weight:700;font-size:15px;color:var(--sub)} .bcard .bc{font-size:12.5px;color:var(--muted);flex:1;min-width:200px}
+.irow .q3{display:flex;gap:10px;font-family:var(--mono);font-size:12px;color:var(--muted)} .irow .q3 b{display:block;font-size:17px;color:var(--ink)}
+.chipsel{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0} .chipsel .chip.on{border-color:var(--accent);background:#11211a}
+@media (max-width:640px){ .irow{grid-template-columns:48px 1fr auto} .irow .acts{grid-column:1/-1;justify-content:flex-end} .irow img{width:48px;height:48px} .tiles{grid-template-columns:1fr} }
+/* bundle barcode label · 2.25 × 1.25 in */
+#printArea{position:fixed;left:-10000px;top:0;visibility:hidden;z-index:-1}
+.plabel{background:#fff;color:#000;display:flex;flex-direction:column;overflow:hidden;page-break-after:always;break-after:page;page-break-inside:avoid;break-inside:avoid;width:2.25in;height:1.25in;padding:.09in}
+.plabel:last-child{page-break-after:auto;break-after:auto}
+.plabel .top{font-family:'Inter',system-ui,sans-serif;font-size:.115in;font-weight:700;line-height:1.2;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:.03in}
+.plabel .bars{flex:1 1 60%;min-height:0;display:flex;align-items:center} .plabel .bars svg{display:block;width:100%;height:100%}
+.plabel .hr{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;font-size:.125in;font-weight:600;line-height:1.15;letter-spacing:.05em;text-align:center;margin-top:.035in;white-space:nowrap;overflow:hidden}
+@media print{ @page{size:2.25in 1.25in;margin:0}
+  html,body{background:#fff!important;color:#000!important;margin:0!important;padding:0!important}
+  header,main,.modal,#toasts,#lightbox,#modalHost{display:none!important}
+  #printArea{position:static!important;left:auto!important;visibility:visible!important;z-index:auto!important} }
+.cpy{cursor:copy;border-bottom:1px dashed transparent} .cpy:hover{border-bottom-color:var(--faint)} .cpy.done{color:var(--ok)}
+</style>
+<style>
+.badge.muted{background:var(--raised);color:var(--muted)} a.btn{text-decoration:none} .mpick .pt{text-align:right}
+.stile:hover{border-color:var(--accent)} .seg button#gMore{color:var(--accent)}
+</style>
+</head>
+<body>
+<header class="hide" id="appHeader">
+  <div class="brand"><img class="brandlogo hide" id="logoHeader" alt=""><span class="dot" id="dotHeader"></span><div>CPH INVENTORY<small id="meName">—</small></div></div>
+  <div class="spacer"></div>
+  <span class="pill" id="srcPill" style="font-size:11.5px">reading…</span>
+  <span class="pill" id="dbPill"><span class="led"></span><span id="dbTxt">connecting…</span></span>
+  <span class="pill" id="buildTag" style="font-size:11px;color:var(--faint)">v—</span>
+  <button class="iconbtn" id="reloadBtn" title="Read the inventory sheet, Daily SOH, Left to pack and the cost again">⟳</button>
+  <div id="hdrUser"></div>
+</header>
+<main class="hide" id="appMain"><div id="app"></div></main>
+<div id="toasts"></div>
+<script>
+/* ============================================================
+   CPH INVENTORY · DOLLDROP SURPRISE SET — a room without stock.
+   Games are planned here from the WAREHOUSE stock; nothing is moved: a game only HOLDS units.
+   The games of this room are separate from the games of TikTok 1, Ebay, WhatNot … (those live in packstation/inv).
+
+   Data (calipoke-packstation → packstation/whSurprise):
+     dd/games/{id}   {name, date:'YYYY-MM-DD', market:'us'|'cn', createdAt, createdBy, updatedAt, updatedBy,
+                      confirmedAt, confirmedBy, exportedAt,
+                      sets:{A|B|C…:{label:'Set A', lines:{lineId:{id, kind:'item'|'set', name, variation, qty, comps:[{name,qty}]}}}},
+                      stream:{id, at, by}            the stream made from it in WH SURPRISE SET (US only), kept up to date
+                      hold:{off:true, at, by, why}}  set when the hold has ended (shift with DollDrop loaded, or by hand)
+     dd/hold/{id}    {name, date, market, at, items:{key:{n, v, q}}}   what the game holds now — read by every page that
+                                                                      shows the warehouse stock (reserve.js)
+     dd/settings     {types:[…], brands:[…], maxCost, days, slow, minAvail}   💡 suggestions
+     sets/{key}      the bundles of this room = the Sets of WH SURPRISE SET (one list, edited from both sides)
+     streams/{id}    the streams of WH SURPRISE SET; the ones sent from here carry src:'dd', game:<id>
+
+   Read-only sources: the inventory sheet, the warehouse count (packstation/stockCount), Daily SOH (WH EOD SOH and
+   the sales of every platform), Left to pack (reserve.js), the average cost (avgcost/pub).
+
+   Available = min( Warehouse counted − damaged − Left to pack ;  Daily SOH · WH EOD ) − held by the other games.
+   ============================================================ */
+const BUILD='2026-12-10a';
+const INVENTORY_SHEET_ID='13vYpuca93GKyRDcQJA3R6DFoP-MrAm_idEnBNgpKpTw', DSOH_SHEET_ID='1keeoQrnw2jemRXxLq8iEp4UixyqvUdV4QrBFc7Mp5bE';
+const WHSS_URL='https://r-alib.github.io/calipokestation/wh-surprise-set.html', CPH_URL='index.html';
+const LOGO_URL='https://r-alib.github.io/calipoke-images/VkfXDqWf/images.jpg';
+const DEF_SET={types:['Figurine'],brands:['Fuggler'],maxCost:null,days:14,slow:0.3,minAvail:5};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=v=>String(v==null?'':v).trim().toLowerCase().replace(/\s+/g,' ');
+const clean=v=>String(v==null?'':v).toLowerCase().replace(/[^a-z0-9]/g,'');
+const fbKey=k=>encodeURIComponent(String(k)).replace(/\./g,'%2E').replace(/[!'()*~]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());
+const fmt=n=>(+n||0).toLocaleString('en-US'), money=n=>'$'+(+n||0).toFixed(2), r1=n=>(Math.round((+n||0)*10)/10).toLocaleString('en-US');
+const int=v=>{ const n=parseInt(String(v==null?'':v).replace(/[, ]/g,''),10); return isFinite(n)?n:0; };
+const arr=x=>Array.isArray(x)?x:(x&&typeof x==='object'?Object.keys(x).sort((a,b)=>a-b).map(k=>x[k]):[]);
+const pad2=n=>String(n).padStart(2,'0');
+const dayOf=ts=>{ const d=new Date(ts); return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); };
+const usDate=day=>{ const p=String(day||'').split('-'); return p.length===3?p[1]+'/'+p[2]+'/'+p[0]:String(day||''); };
+const fmtTime=ts=>{ if(!ts) return '—'; const d=new Date(ts); return pad2(d.getMonth()+1)+'/'+pad2(d.getDate())+' '+pad2(d.getHours())+':'+pad2(d.getMinutes()); };
+const daysTo=day=>{ const p=String(day||'').split('-'); if(p.length!==3) return 0; const a=new Date(+p[0],+p[1]-1,+p[2]), t=new Date(); t.setHours(0,0,0,0); return Math.round((a-t)/864e5); };
+const isVar=v=>!!v&&norm(v)!=='default';
+const PLACEHOLDER='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" rx="10" fill="#222936"/><text x="32" y="40" font-size="24" text-anchor="middle" fill="#5A6472">📦</text></svg>');
+const img=src=>'<img src="'+esc(src||PLACEHOLDER)+'" loading="lazy" alt="" onerror="this.src=\''+PLACEHOLDER+'\'">';
+function toast(msg,kind='info',ms=3000){ const ic={ok:'✓',err:'✕',warn:'!',info:'i'}; const el=document.createElement('div'); el.className='toast '+kind; el.innerHTML='<span class="ic">'+ic[kind]+'</span><span>'+esc(msg)+'</span>'; $('#toasts').appendChild(el); setTimeout(()=>{ el.style.transition='.25s'; el.style.opacity='0'; setTimeout(()=>el.remove(),260); },ms); }
+let _modal=null; function closeModal(){ if(_modal){ const m=_modal; _modal=null; try{ m.remove(); }catch(e){} } }
+function modal(html,wide){ closeModal(); const d=document.createElement('div'); d.className='modal'; d.innerHTML='<div class="mbox'+(wide?' wide':'')+'">'+html+'</div>'; document.body.appendChild(d); d.addEventListener('mousedown',e=>{ if(e.target===d) closeModal(); }); _modal=d; return d; }
+function alog(a,d){ try{ CPAuth.log(a,d); }catch(e){} }
+
+/* ---------------- state ---------------- */
+let ME='', ROLE='', DB=null, WR=null, R=null;
+let INV={items:{},names:[],bc:{},at:0}, WH={}, WH_RAW={}, WH_BASE=null, WH_ON=false;
+let SOH=null, SOH_ERR='', COST={}, COST_ON=false;
+let GAMES={}, SETS={}, STREAMS={}, SETTINGS={};
+let VIEW={name:'home'}, homeF='active', addQ='', sugOpen=true;
+const cfg=()=>Object.assign({},DEF_SET,SETTINGS||{},{types:arr((SETTINGS||{}).types).length||(SETTINGS||{}).typesSet?arr(SETTINGS.types):DEF_SET.types,brands:arr((SETTINGS||{}).brands).length||(SETTINGS||{}).brandsSet?arr(SETTINGS.brands):DEF_SET.brands});
+
+/* ---------------- sources (read only) ---------------- */
+function csvParse(text){ const rows=[]; let row=[], cur='', q=false; for(let i=0;i<text.length;i++){ const c=text[i]; if(q){ if(c==='"'){ if(text[i+1]==='"'){ cur+='"'; i++; } else q=false; } else cur+=c; } else if(c==='"') q=true; else if(c===','){ row.push(cur); cur=''; } else if(c==='\n'){ row.push(cur); rows.push(row); row=[]; cur=''; } else if(c!=='\r') cur+=c; } if(cur!==''||row.length){ row.push(cur); rows.push(row); } return rows; }
+async function gviz(id,sheet){ const r=await fetch('https://docs.google.com/spreadsheets/d/'+id+'/gviz/tq?tqx=out:csv&headers=1&sheet='+encodeURIComponent(sheet)+'&_='+Date.now(),{credentials:'omit',cache:'no-store'}); if(!r.ok) throw new Error('HTTP '+r.status); const t=await r.text(); if(/<!DOCTYPE|<html/i.test(t.slice(0,300))) throw new Error('the sheet is not shared for reading'); return t; }
+async function loadInventory(force){
+  if(!force){ try{ const c=JSON.parse(localStorage.getItem('cph.dd.inv.v1')||'null'); if(c&&c.rows&&Date.now()-c.at<3*3600e3){ setInv(c.rows,c.at); return; } }catch(e){} }
+  const raw=csvParse(await gviz(INVENTORY_SHEET_ID,'Inventory')); const h=(raw[0]||[]).map(norm); const ci=(names,fb)=>{ for(const n of names){ const i=h.indexOf(n); if(i>=0) return i; } return fb; };
+  if(h.indexOf('item name')<0) throw new Error('the Inventory tab was not found');
+  const cN=ci(['item name'],0), cV=ci(['variation'],1), cB=ci(['barcode','upc'],4), cI=ci(['image'],5), cT=ci(['type'],8), cBr=ci(['brand'],9), cS=ci(['series'],10);
+  const rows=[]; for(let i=1;i<raw.length;i++){ const x=raw[i]; const n=String(x[cN]||'').trim(); if(!n) continue; rows.push([n,String(x[cV]||'').trim(),String(x[cB]||'').trim(),String(x[cI]||'').trim(),String(x[cT]||'').trim(),String(x[cBr]||'').trim(),String(x[cS]||'').trim()]); }
+  setInv(rows,Date.now()); try{ localStorage.setItem('cph.dd.inv.v1',JSON.stringify({at:Date.now(),rows})); }catch(e){} }
+const bcNorm=c=>String(c||'').trim().replace(/\s+/g,'');
+function setInv(rows,at){ const items={}, bc={};
+  rows.forEach(([n,v,b,im,ty,br,se])=>{ const k=norm(n); const it=items[k]||(items[k]={name:n,image:'',type:'',brand:'',series:'',vars:[]}); const isDef=!isVar(v);
+    if((!it.image||isDef)&&im) it.image=im; if(!it.type&&ty) it.type=ty; if(!it.brand&&br) it.brand=br; if(!it.series&&se) it.series=se;
+    if(v&&!it.vars.some(x=>norm(x.v)===norm(v))) it.vars.push({v,image:im||''});
+    String(b||'').split(/[,;\n]+/).map(bcNorm).filter(Boolean).forEach(code=>{ [code,code.replace(/^0+/,'')].forEach(c=>{ if(!c) return; (bc[c]=bc[c]||[]); if(bc[c].indexOf(k)<0) bc[c].push(k); }); }); });
+  INV={items,bc,names:Object.keys(items).sort(),at}; }
+const invOf=name=>INV.items[norm(name)]||null;
+const imgOf=(name,variation)=>{ const it=invOf(name); let src=it?it.image:''; if(it&&isVar(variation)){ const x=it.vars.find(q=>norm(q.v)===norm(variation)); if(x&&x.image) src=x.image; } return src; };
+/* variations that can be chosen: every variation of the inventory sheet except Default, Case, Case of X, X pc, X pack */
+const NOT_CONFIRMED=/^(default|case|case of \d+|\d+\s*(pc|pcs|pack|packs)\.?)$/i;
+function confirmedVars(name){ const it=invOf(name); return it?it.vars.map(x=>x.v).filter(v=>!NOT_CONFIRMED.test(String(v).trim())).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})):[]; }
+const isFig=name=>{ const it=invOf(name); return !!it&&norm(it.type)==='figurine'; };
+/* the warehouse count: units that can be sold = cases × qty per case + boxes + confirmed. Damaged units are NOT counted. */
+function rebuildWH(){ const m={}, base=(WH_BASE&&WH_BASE.items)||{};
+  for(const L in WH_RAW){ if(L==='STORE') continue; const c=WH_RAW[L]||{}; for(const k in c){ const v=c[k]; if(!v||typeof v!=='object') continue; const q=(base[k]&&base[k].q>0)?+base[k].q:1; const ck=clean(v.n||(base[k]&&base[k].n)||k)||k;
+      const e=m[ck]||(m[ck]={u:0,d:0,cv:{}}); e.u+=(+v.s||0)*q+(+v.b||0)+(+v.c||0); e.d+=(+v.d||0); if(v.cv) for(const x in v.cv){ const n=+v.cv[x]||0; if(n>0) e.cv[x]=(e.cv[x]||0)+n; } } }
+  for(const k in base){ const ck=clean(base[k].n||k)||k; if(!m[ck]) m[ck]={u:0,d:0,cv:{}}; }
+  WH=m; WH_ON=true; render(); }
+/* Daily SOH: the last filled day (WH EOD SOH) + the sales of every warehouse platform for the last weeks */
+function sohNum(v){ if(v==null||v==='') return null; const n=parseFloat(String(v).replace(/[,\s]/g,'')); return isFinite(n)?n:null; }
+function sohParse(text){ const rows=csvParse(text); if(rows.length<2) return []; const H=rows[0].map(norm); const col=names=>{ for(const n of names){ const i=H.indexOf(n); if(i>=0) return i; } return -1; };
+  const cSoh=col(['wh soh','soh']), cDisc=col(['wh discrepencies','wh discrepancies','discrepencies','discrepancies']), cEod=col(['wh eod soh','eod soh']); if(cEod<0) return [];
+  const ch=[]; const end=cDisc>=0?cDisc:cEod; if(cSoh>=0) for(let i=cSoh+1;i<end;i++){ const raw=String(rows[0][i]||'').trim(); if(!raw||['for packs','cannot pack'].includes(norm(raw))) continue; ch.push({i,name:raw}); }
+  const days=[]; let cur=null;
+  for(let r=1;r<rows.length;r++){ const row=rows[r]; const c0=String(row[0]||'').trim(); if(!c0) continue; const m=c0.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if(m){ cur={date:m[3]+'-'+pad2(m[1])+'-'+pad2(m[2]),wh:{},s:{},filled:0}; days.push(cur); continue; } if(!cur||c0.toUpperCase()==='ITEM') continue;
+    const k=norm(c0), wh=sohNum(row[cEod]); if(wh!=null){ cur.filled++; cur.wh[k]=(cur.wh[k]||0)+wh; }
+    ch.forEach(c=>{ const n=sohNum(row[c.i]); if(n){ const e=cur.s[k]||(cur.s[k]={}); e[c.name]=(e[c.name]||0)+Math.abs(n); } }); }
+  return days.filter(d=>d.filled>0); }
+function sohTabs(mon){ const M=mon.getMonth()+1,D=mon.getDate(); return [pad2(M)+'/'+pad2(D),M+'/'+D,pad2(M)+'/'+D,M+'/'+pad2(D)]; }
+async function loadSOH(force){ if(!force){ try{ const c=JSON.parse(localStorage.getItem('cph.dd.soh.v1')||'null'); if(c&&c.days&&Date.now()-c.at<60*60*1000) return c; }catch(e){} }
+  let days=[], lastErr=null, found=0;
+  for(let back=0;back<4&&found<3;back++){ const mon=new Date(); mon.setHours(0,0,0,0); mon.setDate(mon.getDate()-((mon.getDay()+6)%7)-7*back);
+    for(const nm of sohTabs(mon)){ let d=null; try{ d=sohParse(await gviz(DSOH_SHEET_ID,nm)); }catch(e){ lastErr=e; continue; } if(d.length){ days=d.concat(days); found++; } break; } }
+  if(!days.length) throw lastErr||new Error('no week tab of Daily SOH was found');
+  days.sort((a,b)=>a.date<b.date?-1:1); const out={at:Date.now(),days:days.slice(-28)}; try{ localStorage.setItem('cph.dd.soh.v1',JSON.stringify(out)); }catch(e){} return out; }
+async function refreshSOH(force){ try{ SOH=await loadSOH(force); SOH_ERR=''; }catch(e){ SOH_ERR=e.message||String(e); } _vel={}; render(); }
+const sohDay=()=>SOH&&SOH.days.length?SOH.days[SOH.days.length-1]:null;
+function sohOf(name){ const d=sohDay(); if(!d) return null; const v=d.wh[norm(name)]; return v==null?null:v; }
+/* average units a day over the last N filled days: ex = every platform except DollDrop, all = every platform */
+const DD_RE=/doll\s*-?\s*drop/i; let _vel={};
+function vel(name){ const k=norm(name); if(_vel[k]) return _vel[k]; const N=Math.max(1,+cfg().days||14); const days=SOH?SOH.days.slice(-N):[]; const by={}; let ex=0, all=0;
+  days.forEach(d=>{ const s=d.s[k]; if(!s) return; for(const c in s){ all+=s[c]; if(!DD_RE.test(c)){ ex+=s[c]; by[c]=(by[c]||0)+s[c]; } } });
+  const n=days.length||1; return _vel[k]={n:days.length,ex:ex/n,all:all/n,by:Object.keys(by).map(c=>({c,d:by[c]/n})).sort((a,b)=>b.d-a.d)}; }
+async function loadCost(){ try{ const s=await DB.ref('avgcost/pub').once('value'); const j=s.val(); const m={}; arr(j&&j.rows).forEach(r=>{ if(r&&r.item_name&&r.new_avg_cost!=null) m[norm(r.item_name)]=+r.new_avg_cost; }); COST=m; COST_ON=Object.keys(m).length>0; }catch(e){ COST_ON=false; } render(); }
+const costOf=name=>{ const c=COST[norm(name)]; return c==null?null:c; };
+
+/* ---------------- bundles = the Sets of WH SURPRISE SET ---------------- */
+const cleanName=src=>String(src||'').trim().replace(/^s-\s*/i,'').replace(/_[a-z]{2}\s*$/i,'').replace(/\s+/g,' ').trim();
+const setKey=name=>fbKey(norm(name));
+function guessTag(name){ const n=norm(name); const m=n.match(/((?:\S+\s+)?\d+\s*(?:pack|pc|pcs))$/)||n.match(/((?:\S+\s+){1,3}set of \d+)$/)||n.match(/((?:\S+\s+){1,2}set)$/); return (m?m[1]:n).replace(/^fuggler\s+/,''); }
+function genSetCode(){ for(let n=0;n<200;n++){ const c='99'+String(Math.floor(Math.random()*1e8)).padStart(8,'0'); if(!INV.bc[c]&&!Object.keys(SETS).some(k=>SETS[k].bc===c)) return c; } return '99'+String(Date.now()).slice(-8); }
+function saveSet(name,tag,items,bc){ const old=SETS[setKey(name)]; const rec={name:cleanName(name),tag:String(tag||'').trim()||guessTag(name),bc:bc||(old&&old.bc)||genSetCode(),items:items.map(x=>({name:x.name,qty:Math.max(1,+x.qty||1)})),by:ME,at:Date.now()}; SETS[setKey(name)]=rec; return WR.child('sets/'+setKey(name)).set(rec); }
+const bundleOf=name=>SETS[setKey(name)]||null;
+const compsOf=l=>{ const b=bundleOf(l.name); return arr(b?b.items:l.comps).map(c=>({name:c.name,qty:Math.max(1,+c.qty||1)})); };
+
+/* ---------------- games, holds, availability ---------------- */
+const setKeys=g=>Object.keys((g&&g.sets)||{}).sort();
+const linesOf=S=>Object.keys((S&&S.lines)||{}).map(id=>Object.assign({id},S.lines[id])).sort((a,b)=>(a.at||0)-(b.at||0)||String(a.id).localeCompare(String(b.id)));
+const holdOn=g=>!!g&&!(g.hold&&g.hold.off);
+/* every unit a game needs, bundles opened into their products: [{n, v, q, sk}] */
+function unitsOf(g){ const out=[]; setKeys(g).forEach(sk=>linesOf(g.sets[sk]).forEach(l=>{ const q=+l.qty||0; if(!q) return; if(l.kind==='set') compsOf(l).forEach(c=>out.push({n:c.name,v:'',q:q*c.qty,sk})); else out.push({n:l.name,v:isVar(l.variation)?l.variation:'',q,sk}); })); return out; }
+const totalUnits=g=>unitsOf(g).reduce((a,x)=>a+x.q,0);
+function needMaps(list){ const p={}, v={}; list.forEach(x=>{ const ck=clean(x.n); p[ck]=(p[ck]||0)+x.q; if(x.v){ const kv=ck+'|'+clean(x.v); v[kv]=(v[kv]||0)+x.q; } }); return {p,v}; }
+function heldByOthers(exGid){ let all=[]; Object.keys(GAMES).forEach(id=>{ if(id===exGid||!holdOn(GAMES[id])) return; all=all.concat(unitsOf(GAMES[id])); }); return needMaps(all); }
+const packNow=()=>(window.CPReserve&&CPReserve.pack)||{p:{},v:{}};
+/* a = units that can still be planned. null = the product is neither in the warehouse count nor in Daily SOH */
+function availOf(name,variation,H){ const ck=clean(name), w=WH[ck], P=packNow(), ltp=P.p[ck]||0, soh=sohOf(name); const sys=w?w.u-ltp:null; let base=null, lim='';
+  if(sys!=null&&soh!=null){ base=Math.min(sys,soh); lim=soh<sys?'soh':'sys'; } else if(sys!=null){ base=sys; lim='sys'; } else if(soh!=null){ base=soh; lim='soh'; }
+  const heldP=H.p[ck]||0, pa=base==null?null:base-heldP;
+  if(!isVar(variation)) return {a:pa,wh:w?w.u:null,dmg:w?w.d:0,ltp,soh,held:heldP,lim,sys};
+  const kv=ck+'|'+clean(variation), cvn=w?(w.cv[clean(variation)]||0):0, lv=P.v[kv]||0, hv=H.v[kv]||0, va=cvn-lv-hv;
+  return {a:pa==null?va:Math.min(va,pa),wh:cvn,dmg:0,ltp:lv,soh,held:hv,lim,sys,pa,isV:true}; }
+function availTip(A){ if(A.a==null) return 'Not in the warehouse count and not in Daily SOH';
+  if(A.isV) return 'Confirmed units of this variation in the warehouse: '+fmt(A.wh)+(A.ltp?' − '+fmt(A.ltp)+' left to pack':'')+(A.held?' − '+fmt(A.held)+' held by other games':'')+(A.pa!=null?' · the whole product has '+fmt(A.pa)+' available':'');
+  return (A.wh!=null?'Warehouse '+fmt(A.wh)+' (damaged '+fmt(A.dmg)+' not counted)'+(A.ltp?' − '+fmt(A.ltp)+' left to pack = '+fmt(A.sys):''):'Not in the warehouse count')+' · Daily SOH '+(A.soh==null?'—':fmt(A.soh))+(A.lim==='soh'?' ← the smaller one is used':'')+(A.held?' · − '+fmt(A.held)+' held by other games':''); }
+function bundleAvail(l,H){ let m=null; for(const c of compsOf(l)){ const A=availOf(c.name,'',H); if(A.a==null) return null; const n=Math.floor(Math.max(0,A.a)/c.qty); m=(m==null)?n:Math.min(m,n); } return m; }
+/* will it still be there on the day of the stream? the other platforms keep selling until then */
+function riskOf(name,g,avail,need){ const V=vel(name), d=Math.max(0,daysTo(g.date)); if(avail==null||!V.ex||!d) return null; const exp=Math.ceil(V.ex*d); return (avail-exp<need)?{exp,left:avail-exp,d,per:V.ex,by:V.by.slice(0,3)}:null; }
+const riskText=(r,need)=>'Sells about '+r1(r.per)+' a day on the other platforms'+(r.by.length?' ('+r.by.map(x=>esc(x.c)+' '+r1(x.d)).join(', ')+')':'')+'. In '+r.d+' day(s) before the stream about '+fmt(r.exp)+' more can be sold — '+(r.left>0?'about '+fmt(r.left)+' would be left':'nothing would be left')+', and '+fmt(need)+' are planned.';
+
+async function publishHold(gid){ const g=GAMES[gid]; const items={}; if(g&&holdOn(g)) unitsOf(g).forEach(x=>{ const k=fbKey(clean(x.n)+'|'+clean(x.v)); const e=items[k]||(items[k]={n:x.n,v:x.v,q:0}); e.q+=x.q; });
+  try{ if(Object.keys(items).length) await R.child('hold/'+gid).set({name:g.name,date:g.date,market:g.market,at:Date.now(),items}); else await R.child('hold/'+gid).remove(); }catch(e){ toast('The hold could not be saved: '+(e.code||e.message||e),'err',6000); } }
+async function mutate(gid,fn){ if(!GAMES[gid]) return; const g=JSON.parse(JSON.stringify(GAMES[gid])); if(fn(g)===false) return; g.updatedAt=Date.now(); g.updatedBy=ME; GAMES[gid]=g;
+  try{ await R.child('games/'+gid).set(g); }catch(e){ toast('Not saved: '+(e.code||e.message||e),'err',6000); return; } await publishHold(gid); await syncStream(gid); render(); }
+/* the stream in WH SURPRISE SET */
+const exportBase=l=>l.kind==='set'?l.name:(l.name+(isVar(l.variation)?' - '+l.variation:''));
+const exportName=(g,l)=>'s-'+exportBase(l)+'_'+(g.market==='cn'?'cn':'us');
+function buildRounds(g){ const rounds={}; setKeys(g).forEach(sk=>{ const S=g.sets[sk]; rounds[sk]={label:S.label||('Set '+sk),status:'ready',lines:linesOf(S).filter(l=>(+l.qty||0)>0).map(l=>{ const b=l.kind==='set'?bundleOf(l.name):null;
+      return l.kind==='set'?{id:l.id,kind:'set',name:l.name,src:exportName(g,l),qty:+l.qty,tags:[(b&&b.tag)||guessTag(l.name)],pick:'sample',bc:(b&&b.bc)||'',comps:compsOf(l)}
+        :Object.assign({id:l.id,kind:'item',name:l.name,src:exportName(g,l),qty:+l.qty,tags:[],pick:'sample'},isVar(l.variation)?{variation:l.variation}:{}); })}; }); return rounds; }
+const streamOf=g=>(g&&g.stream&&STREAMS[g.stream.id])||null;
+const roundSt=(g,sk)=>{ const st=streamOf(g), r=st&&st.rounds&&st.rounds[sk]; return r?(r.status||'ready'):''; };
+const setLocked=(g,sk)=>{ const s=roundSt(g,sk); return s==='live'||s==='done'; };
+async function syncStream(gid){ const g=GAMES[gid]; if(!g||!g.stream) return; const st=STREAMS[g.stream.id]; if(!st) return; const want=buildRounds(g), up={name:g.name,date:g.date,syncedAt:Date.now(),syncedBy:ME};
+  Object.keys(want).forEach(sk=>{ const cur=st.rounds&&st.rounds[sk]; if(!cur||!cur.status||cur.status==='ready') up['rounds/'+sk]=Object.assign({},want[sk],cur&&cur.sheet?{sheet:cur.sheet}:{}); });
+  Object.keys(st.rounds||{}).forEach(sk=>{ if(!want[sk]&&(st.rounds[sk].status||'ready')==='ready') up['rounds/'+sk]=null; });
+  try{ await WR.child('streams/'+g.stream.id).update(up); }catch(e){ toast('WH Surprise Set was not updated: '+(e.code||e.message||e),'err',6000); } }
+async function sendStream(gid){ const g=GAMES[gid]; if(!g) return;
+  if(g.market!=='us'){ modal('<h2>📡 Add stream</h2><div class="note" style="margin-top:10px">Sending to WH SURPRISE SET is available for <b>US</b> streams only. This game is made for <b>CHINA</b>.</div><div class="row" style="margin-top:14px"><div class="spacer"></div><button class="btn" id="mX">OK</button></div>').querySelector('#mX').onclick=closeModal; return; }
+  if(!g.confirmedAt){ toast('Confirm the list first (✓ Confirm)','warn'); return; } if(!totalUnits(g)){ toast('The game is empty','warn'); return; }
+  if(streamOf(g)){ await syncStream(gid); toast('The stream in WH Surprise Set is up to date','ok'); return; }
+  try{ const ref=WR.child('streams').push(); const rec={name:g.name,date:g.date,file:'DollDrop Surprise Set room',createdAt:Date.now(),createdBy:ME,src:'dd',game:gid,rounds:buildRounds(g)}; await ref.set(rec); STREAMS[ref.key]=rec;
+    await mutate(gid,x=>{ x.stream={id:ref.key,at:Date.now(),by:ME}; }); alog('dd_stream',{text:'Sent to WH Surprise Set: '+g.name,ref:gid}); toast('📡 The stream is in WH Surprise Set','ok',4000);
+  }catch(e){ toast('Not sent: '+(e.code||e.message||e),'err',6000); } }
+
+/* ============================================================
+   SCREENS
+   ============================================================ */
+function render(){ if(!ME) return; if(_modal&&_modal.dataset.keep) return; const a=document.activeElement; if(a&&a.id==='gAdd') { drawSugg(); return; }
+  if(VIEW.name==='game'&&!GAMES[VIEW.gid]) VIEW={name:'home'};
+  $('#srcPill').innerHTML=(WH_ON?'🏭 count live':'🏭 reading the count…')+' · '+(SOH?'Daily SOH '+esc(usDate(sohDay().date)):(SOH_ERR?'<span style="color:var(--err)">Daily SOH not read</span>':'Daily SOH…'))+(window.CPReserve&&CPReserve.pack.at?' · left to pack '+fmt(Object.values(CPReserve.pack.p).reduce((x,y)=>x+y,0)):'');
+  $('#srcPill').title=SOH_ERR?'Daily SOH could not be read: '+SOH_ERR+' — the available number uses the warehouse count only':'Available = min(Warehouse − damaged − Left to pack, Daily SOH WH EOD) − held by the other games';
+  if(VIEW.name==='game') renderGame(); else if(VIEW.name==='bundles') renderBundles(); else renderHome(); }
+const mBadge=g=>'<span class="badge '+(g.market==='cn'?'warn':'info')+'">'+(g.market==='cn'?'CHINA':'US')+'</span>';
+function holdBadge(g){ if(!holdOn(g)) return '<span class="badge muted" title="'+esc((g.hold&&g.hold.why)||'')+'">hold ended '+esc(fmtTime(g.hold&&g.hold.at))+'</span>'; const u=totalUnits(g); const late=daysTo(g.date)<=-2;
+  return u?'<span class="badge '+(late?'err':'ok')+'" title="'+(late?'The stream date has passed and no shift with DollDrop was loaded after it — release the hold by hand if the stream is over':'These units are not offered to other games and are shown as reserved in the main system')+'">🔒 holding '+fmt(u)+(late?' · date passed':'')+'</span>':''; }
+function renderHome(){ const list=Object.keys(GAMES).map(id=>Object.assign({id},GAMES[id])).filter(g=>homeF==='all'||holdOn(g)).sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.createdAt||0)-(a.createdAt||0));
+  const nAct=Object.values(GAMES).filter(holdOn).length, nAll=Object.keys(GAMES).length; const H=heldByOthers(null), held=Object.values(H.p).reduce((a,b)=>a+b,0);
+  $('#app').innerHTML='<div class="topbar"><a class="btn ghost" href="'+CPH_URL+'">← CPH Inventory</a><h1 style="margin:0">🧸 DollDrop Surprise Set</h1><div class="spacer"></div>'+
+      '<a class="btn" href="'+WHSS_URL+'" target="_blank" rel="noopener" title="Open WH SURPRISE SET — the streams sent from this room are there">🎁 WH Surprise Set ↗</a><button class="btn" id="hRes" title="Everything that is held for the games of this room, and what is left to pack">🔒 Reserved · '+fmt(held)+'</button><button class="btn" id="hBun">🧩 Bundles · '+Object.keys(SETS).length+'</button><button class="btn ghost" id="hSet" title="Which products the room may suggest">⚙ Suggestions</button><button class="btn primary" id="hPlan">🎲 Plan a game</button></div>'+
+    '<p class="sub" style="font-size:13.5px;margin:0 0 12px">This room keeps no stock. A game here is built from the <b>Warehouse</b> and only <b>holds</b> the units: they stay on the shelves, are not offered to another game and show as reserved in the main system. The hold ends when the shift after the stream is loaded with DollDrop.</p>'+
+    '<div class="row" style="margin-bottom:12px"><div class="seg" id="hF"><button data-f="active" class="'+(homeF==='active'?'on':'')+'">Holding · '+nAct+'</button><button data-f="all" class="'+(homeF==='all'?'on':'')+'">All games · '+nAll+'</button></div></div>'+
+    (list.length?'<div class="stiles" style="grid-template-columns:repeat(auto-fill,minmax(380px,1fr))">'+list.map(g=>{ const u=totalUnits(g), st=streamOf(g); return '<div class="stile" data-g="'+g.id+'" style="cursor:pointer'+(holdOn(g)?'':';opacity:.7')+'"><div style="font-size:26px">🧸</div><div><div style="font-family:var(--disp);font-weight:700;font-size:16px">'+esc(g.name)+'</div><div class="row" style="gap:6px;margin-top:6px">'+mBadge(g)+'<span class="badge muted">'+esc(usDate(g.date))+'</span><span class="badge muted">'+setKeys(g).length+' set(s) · '+fmt(u)+' units</span>'+holdBadge(g)+(g.confirmedAt?'<span class="badge ok">✓ confirmed</span>':'')+(st?'<span class="badge sub" style="background:#231a3a;color:var(--sub)">📡 in WH Surprise Set</span>':(g.stream?'<span class="badge err">stream removed in WH Surprise Set</span>':''))+'</div></div><div style="color:var(--faint);font-size:19px">›</div></div>'; }).join('')+'</div>'
+      :'<div class="empty">'+(nAll?'No game is holding stock now. Switch to <b>All games</b> to see the earlier ones.':'No games yet. Press <b>🎲 Plan a game</b>.')+'</div>');
+  $('#hPlan').onclick=()=>openPlan(); $('#hBun').onclick=()=>{ VIEW={name:'bundles'}; render(); }; $('#hSet').onclick=openSettings; $('#hRes').onclick=openReserved;
+  $$('#hF [data-f]').forEach(b=>b.onclick=()=>{ homeF=b.dataset.f; render(); }); $$('[data-g]').forEach(t=>t.onclick=()=>{ VIEW={name:'game',gid:t.dataset.g,sk:''}; addQ=''; render(); }); }
+function nextSetKey(g){ const used=setKeys(g); for(let i=0;i<26;i++){ const k=String.fromCharCode(65+i); if(used.indexOf(k)<0) return k; } return 'Z'+Date.now(); }
+function openPlan(gid){ const g=gid?GAMES[gid]:null; const d0=g?g.date:dayOf(Date.now()+864e5); const auto=(d,m)=>usDate(d)+' DollDrop Surprise Set '+(m==='cn'?'CHINA':'US'); let touched=!!g;
+  const d=modal('<h2>'+(g?'✎ Game':'🎲 Plan a game')+'</h2><div class="fld"><label>Date of the stream</label><input type="date" id="pgD" class="tinput" value="'+esc(d0)+'" style="color-scheme:dark"></div>'+
+    '<div class="fld"><label>Room of the stream</label><div class="seg" id="pgM"><button data-m="us" class="'+(!g||g.market==='us'?'on':'')+'">🇺🇸 US · names end with _us</button><button data-m="cn" class="'+(g&&g.market==='cn'?'on':'')+'">🇨🇳 CHINA · names end with _cn</button></div></div>'+
+    '<div class="fld"><label>Name — starts with the date</label><input id="pgN" class="tinput" style="font-family:var(--body)" value="'+esc(g?g.name:auto(d0,'us'))+'" autocomplete="off"></div>'+
+    (g&&g.stream?'<div class="note info">The stream in WH Surprise Set gets the new name and date by itself.</div>':'')+
+    '<div class="row" style="margin-top:16px"><div class="spacer"></div><button class="btn ghost" id="pgX">Cancel</button><button class="btn primary" id="pgOk">'+(g?'Save':'Create the game')+'</button></div>');
+  let market=g?g.market:'us'; const N=d.querySelector('#pgN'), D=d.querySelector('#pgD'); N.addEventListener('input',()=>{ touched=true; }); const re=()=>{ if(!touched) N.value=auto(D.value,market); };
+  D.addEventListener('change',re); d.querySelectorAll('#pgM [data-m]').forEach(b=>b.onclick=()=>{ if(g&&g.stream&&b.dataset.m==='cn'){ toast('This game is already sent to WH Surprise Set — it stays a US game','warn',4500); return; } market=b.dataset.m; d.querySelectorAll('#pgM [data-m]').forEach(x=>x.classList.toggle('on',x===b)); re(); });
+  d.querySelector('#pgX').onclick=closeModal;
+  d.querySelector('#pgOk').onclick=async()=>{ const date=D.value, name=N.value.trim().replace(/\s+/g,' '); if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){ toast('Choose the date of the stream','warn'); return; } if(!name){ toast('Type a name','warn'); return; }
+    if(!/^\d{1,2}\/\d{1,2}/.test(name)&&!confirm('The name does not start with the date. Save it anyway?')) return;
+    if(g){ closeModal(); await mutate(gid,x=>{ x.name=name; x.date=date; x.market=market; }); toast('Saved','ok'); return; }
+    const ref=R.child('games').push(); const rec={name,date,market,createdAt:Date.now(),createdBy:ME,sets:{A:{label:'Set A',at:1},B:{label:'Set B',at:2}}}; GAMES[ref.key]=rec; try{ await ref.set(rec); }catch(e){ delete GAMES[ref.key]; toast('Not created: '+(e.code||e.message||e),'err',6000); return; }
+    alog('dd_game',{text:'Planned '+name,ref:ref.key}); closeModal(); VIEW={name:'game',gid:ref.key,sk:'A'}; addQ=''; render(); }; setTimeout(()=>N.focus(),50); }
+
+/* ---------------- one game ---------------- */
+function searchHits(q){ q=norm(q); if(q.length<2) return []; const out=[]; const code=bcNorm(q); const byBc=(INV.bc[code]||INV.bc[code.replace(/^0+/,'')]||[]);
+  Object.keys(SETS).forEach(k=>{ const s=SETS[k]; if(s&&(norm(s.name).includes(q)||s.bc===code)) out.push({kind:'set',name:s.name}); });
+  byBc.forEach(k=>out.push({kind:'item',name:INV.items[k].name}));
+  const words=q.split(' '); INV.names.forEach(k=>{ if(out.length>=40) return; if(byBc.indexOf(k)>=0) return; if(words.every(w=>k.includes(w))) out.push({kind:'item',name:INV.items[k].name}); });
+  return out.slice(0,14); }
+function drawSugg(){ const box=$('#gSugg'); if(!box) return; const g=GAMES[VIEW.gid]; const hits=searchHits(addQ); if(!hits.length){ box.innerHTML=addQ.trim().length>=2?'<div class="mini" style="padding:10px">Nothing found — check the spelling or scan the barcode.</div>':''; box.classList.toggle('hide',addQ.trim().length<2); return; }
+  const H=heldByOthers(VIEW.gid); box.classList.remove('hide');
+  box.innerHTML=hits.map((h,i)=>{ if(h.kind==='set'){ const a=bundleAvail({name:h.name},H); return '<button class="mpick" data-hit="'+i+'"><div style="width:44px;height:44px;border-radius:8px;background:#231a3a;display:grid;place-items:center;font-size:22px">🧩</div><div><div class="pn">'+esc(h.name)+'</div><div class="pv">bundle · '+esc(compsOf({name:h.name}).map(c=>c.qty+' × '+c.name).join(' + '))+'</div></div><div class="pt">'+(a==null?'—':fmt(a)+' can be made')+'</div></button>'; }
+    const A=availOf(h.name,'',H), V=vel(h.name), nv=confirmedVars(h.name).length; return '<button class="mpick" data-hit="'+i+'">'+img(imgOf(h.name))+'<div><div class="pn">'+esc(h.name)+'</div><div class="pv">'+(nv?nv+' variation(s) · ':'')+(V.ex?'sells '+r1(V.ex)+'/day elsewhere':'no sales elsewhere in '+V.n+' day(s)')+(isFig(h.name)&&costOf(h.name)!=null?' · avg cost '+money(costOf(h.name)):'')+'</div></div><div class="pt" style="font-family:var(--mono);font-weight:700;color:'+(A.a>0?'var(--ok)':'var(--err)')+'">'+(A.a==null?'—':fmt(A.a))+'<div class="mini" style="font-weight:400">available</div></div></button>'; }).join('');
+  box.querySelectorAll('[data-hit]').forEach(b=>b.onmousedown=e=>{ e.preventDefault(); const h=hits[+b.dataset.hit]; pickHit(h); }); }
+function pickHit(h){ addQ=''; const i=$('#gAdd'); if(i){ i.value=''; i.blur(); } if(h.kind==='set') askQty({kind:'set',name:h.name}); else chooseVar(h.name); }
+/* a product with real variations: which one? only the ones that are in the warehouse */
+function chooseVar(name){ const H=heldByOthers(VIEW.gid); const vs=confirmedVars(name).map(v=>({v,A:availOf(name,v,H)})).filter(x=>x.A.a>0); if(!vs.length){ askQty({kind:'item',name,variation:''}); return; }
+  const A0=availOf(name,'',H);
+  const d=modal('<h2>Which variation?</h2><div class="pcard">'+img(imgOf(name))+'<div><div class="cn">'+esc(name)+'</div><div class="cv">This product has confirmed variations in the warehouse. Choose one, or the regular (blind) one.</div></div></div><div class="mlist">'+
+    '<button class="mpick" data-v="">'+img(imgOf(name))+'<div><div class="pn">Regular — no variation chosen</div><div class="pv">any unit of the product</div></div><div class="pt" style="font-family:var(--mono);font-weight:700">'+(A0.a==null?'—':fmt(A0.a))+'</div></button>'+
+    vs.map((x,i)=>'<button class="mpick" data-v="'+i+'">'+img(imgOf(name,x.v))+'<div><div class="pn">'+esc(x.v)+'</div><div class="pv">confirmed in the warehouse</div></div><div class="pt" style="font-family:var(--mono);font-weight:700;color:var(--ok)">'+fmt(x.A.a)+'</div></button>').join('')+'</div><div class="row" style="margin-top:14px"><div class="spacer"></div><button class="btn ghost" id="cvX">Cancel</button></div>');
+  d.querySelector('#cvX').onclick=closeModal; d.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>askQty({kind:'item',name,variation:b.dataset.v===''?'':vs[+b.dataset.v].v})); }
+function lineKey(l){ return l.kind+'|'+norm(l.name)+'|'+(l.kind==='item'&&isVar(l.variation)?norm(l.variation):''); }
+/* how many — with what the system knows about the product */
+function askQty(l,editId){ const g=GAMES[VIEW.gid], sk=VIEW.sk; if(!g||!g.sets[sk]) return; if(setLocked(g,sk)){ toast('This set is already running in WH Surprise Set — it cannot be changed here','warn',4500); return; }
+  const H=heldByOthers(VIEW.gid); const cur=linesOf(g.sets[sk]).find(x=>editId?x.id===editId:lineKey(x)===lineKey(l)); const have=cur?+cur.qty||0:0;
+  /* what this game already plans for the product in its other lines */
+  const mine=needMaps(unitsOf(g)); const comps=l.kind==='set'?compsOf(l):[{name:l.name,qty:1}];
+  const maxFor=()=>{ let m=null; comps.forEach(c=>{ const A=availOf(c.name,l.kind==='item'?l.variation:'',H); if(A.a==null) return; const used=(l.kind==='item'&&isVar(l.variation)?(mine.v[clean(c.name)+'|'+clean(l.variation)]||0):(mine.p[clean(c.name)]||0))-have*c.qty; const n=Math.floor((A.a-used)/c.qty); m=(m==null)?n:Math.min(m,n); }); return m; };
+  const mx=maxFor(); const A=l.kind==='item'?availOf(l.name,l.variation,H):null; const cost=l.kind==='item'?(isFig(l.name)?costOf(l.name):null):null; const V=l.kind==='item'?vel(l.name):null;
+  const d=modal('<h2>'+(cur?'Change the quantity':'Add to '+esc(g.sets[sk].label||('Set '+sk)))+'</h2><div class="pcard">'+(l.kind==='set'?'<div style="width:84px;height:84px;border-radius:11px;background:#231a3a;display:grid;place-items:center;font-size:40px">🧩</div>':img(imgOf(l.name,l.variation)))+'<div><div class="cn">'+esc(l.name)+'</div><div class="cv">'+(l.kind==='set'?'bundle · '+esc(comps.map(c=>c.qty+' × '+c.name).join(' + ')):(isVar(l.variation)?'variation: <b style="color:var(--ink)">'+esc(l.variation)+'</b>':'regular'))+'</div>'+
+      '<div class="cv">Can still be planned: <b style="color:'+(mx>0?'var(--ok)':'var(--err)')+'">'+(mx==null?'—':fmt(Math.max(0,mx)))+'</b>'+(have?' (this line has '+fmt(have)+')':'')+'</div>'+(A?'<div class="cv" style="font-size:12px">'+esc(availTip(A))+'</div>':'')+
+      (cost!=null?'<div class="cv">Avg cost: <b style="color:var(--ink)">'+money(cost)+'</b></div>':'')+(V?'<div class="cv">'+(V.ex?'Other platforms: about <b style="color:var(--ink)">'+r1(V.ex)+'</b> a day'+(V.by.length?' ('+V.by.slice(0,3).map(x=>esc(x.c)+' '+r1(x.d)).join(', ')+')':''):'No sales on the other platforms in the last '+V.n+' day(s)')+'</div>':'')+'</div></div>'+
+    '<input id="aqQ" class="bigqty" type="number" min="0" value="'+(have||1)+'"><div class="row"><button class="btn sm" data-q="1">+1</button><button class="btn sm" data-q="5">+5</button><button class="btn sm" data-q="10">+10</button>'+(mx>0?'<button class="btn sm ghost" data-all="1">all '+fmt(mx)+'</button>':'')+'</div><div id="aqW"></div>'+
+    '<div class="row" style="margin-top:14px">'+(cur?'<button class="btn danger" id="aqRm">Remove the line</button>':'')+'<div class="spacer"></div><button class="btn ghost" id="aqX">Cancel</button><button class="btn primary" id="aqOk">'+(cur?'Save':'＋ Add')+'</button></div>');
+  const inp=d.querySelector('#aqQ'), W=d.querySelector('#aqW');
+  const warn=()=>{ const n=int(inp.value); const msgs=[]; if(mx!=null&&n>mx) msgs.push('<div class="note" style="border-left-color:var(--err)"><b>Only '+fmt(Math.max(0,mx))+' can be planned.</b> '+fmt(n)+' would be more than is available — the stream could sell what the warehouse does not have.</div>');
+    comps.forEach(c=>{ const Ac=availOf(c.name,'',H); const need=(mine.p[clean(c.name)]||0)-have*c.qty+n*c.qty; const r=riskOf(c.name,g,Ac.a,need); if(r) msgs.push('<div class="note"><b>⚠ '+esc(c.name)+' may run out before the stream.</b> '+riskText(r,need)+'</div>'); });
+    W.innerHTML=msgs.join(''); }; inp.addEventListener('input',warn); warn();
+  d.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{ inp.value=int(inp.value)+(+b.dataset.q); warn(); }); const al=d.querySelector('[data-all]'); if(al) al.onclick=()=>{ inp.value=mx; warn(); };
+  const ok=async()=>{ const n=int(inp.value); if(n<0) return; if(mx!=null&&n>mx&&!confirm('Only '+Math.max(0,mx)+' can be planned, you entered '+n+'.\nAdd '+n+' anyway?')) return; closeModal();
+    await mutate(VIEW.gid,x=>{ const S=x.sets[sk]; S.lines=S.lines||{}; const id=cur?cur.id:(sk.toLowerCase()+Date.now().toString(36)+Math.random().toString(36).slice(2,5)); if(n<=0){ delete S.lines[id]; return; }
+      S.lines[id]=Object.assign({id,kind:l.kind,name:l.name,qty:n,at:(cur&&cur.at)||Date.now()},l.kind==='item'&&isVar(l.variation)?{variation:l.variation}:{},l.kind==='set'?{comps:compsOf(l)}:{}); });
+    toast(n>0?(cur?'Saved':'Added '+n+' × '+l.name):'Removed','ok',1800); };
+  d.querySelector('#aqOk').onclick=ok; d.querySelector('#aqX').onclick=closeModal; const rm=d.querySelector('#aqRm'); if(rm) rm.onclick=()=>{ inp.value=0; ok(); }; inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); ok(); } }); setTimeout(()=>{ inp.focus(); inp.select(); },50); }
+/* 💡 products that sit in the warehouse and hardly sell anywhere */
+function suggestions(g){ const S=cfg(), H=heldByOthers(null), ty=S.types.map(norm), br=S.brands.map(norm); const inGame={}; unitsOf(g).forEach(x=>{ inGame[clean(x.n)]=1; }); const out=[];
+  INV.names.forEach(k=>{ const it=INV.items[k]; if(ty.length&&ty.indexOf(norm(it.type))<0) return; if(br.length&&br.indexOf(norm(it.brand))<0) return; if(inGame[clean(it.name)]) return; const c=costOf(it.name); if(S.maxCost!=null&&S.maxCost!==''&&c!=null&&c>+S.maxCost) return;
+    const A=availOf(it.name,'',H); if(A.a==null||A.a<(+S.minAvail||0)) return; const V=vel(it.name); if(V.all>(+S.slow||0)) return; out.push({name:it.name,a:A.a,v:V.all,c}); });
+  return out.sort((a,b)=>b.a-a.a).slice(0,12); }
+function renderGame(){ const g=GAMES[VIEW.gid], gid=VIEW.gid; const ks=setKeys(g); if(!VIEW.sk||!g.sets[VIEW.sk]) VIEW.sk=ks[0]||''; const sk=VIEW.sk, S=g.sets[sk]; const H=heldByOthers(gid), mine=needMaps(unitsOf(g)); const st=streamOf(g), on=holdOn(g), locked=sk&&setLocked(g,sk);
+  const lines=S?linesOf(S):[]; const anyFig=lines.some(l=>l.kind==='item'?isFig(l.name):compsOf(l).some(c=>isFig(c.name))); let short=0, risky=0, costSum=0, units=0;
+  const rows=lines.map(l=>{ const q=+l.qty||0; let availCell, noteCell='', costCell='';
+    if(l.kind==='set'){ const comps=compsOf(l); const a=bundleAvail(l,H); const usedOk=comps.every(c=>{ const A=availOf(c.name,'',H); return A.a==null||(mine.p[clean(c.name)]||0)<=A.a; }); if(!usedOk){ short++; noteCell+='<span class="badge err">not enough in the warehouse</span> '; }
+      comps.forEach(c=>{ const A=availOf(c.name,'',H); const r=riskOf(c.name,g,A.a,mine.p[clean(c.name)]||0); if(r){ risky++; noteCell+='<span class="badge warn" title="'+esc(c.name)+': '+riskText(r,mine.p[clean(c.name)]||0).replace(/"/g,'&quot;')+'">⚠ '+esc(c.name)+' sells '+r1(r.per)+'/day</span> '; } });
+      const cs=comps.map(c=>isFig(c.name)?costOf(c.name):null); const cb=cs.every(x=>x!=null)?cs.reduce((s,x,i)=>s+x*comps[i].qty,0):null; if(cb!=null){ costCell=money(cb); costSum+=cb*q; } units+=q*comps.reduce((s,c)=>s+c.qty,0);
+      availCell='<td class="num" title="How many bundles the available products still make (other games taken off)"><b>'+(a==null?'—':fmt(a))+'</b></td>';
+      return '<tr'+(usedOk?'':' class="bad"')+'><td class="name"><div class="row" style="gap:10px;flex-wrap:nowrap"><div style="width:44px;height:44px;border-radius:8px;background:#231a3a;display:grid;place-items:center;font-size:22px;flex:none">🧩</div><div><b>'+esc(l.name)+'</b><div class="mini">'+esc(comps.map(c=>c.qty+' × '+c.name).join(' + '))+(bundleOf(l.name)?'':' · <span style="color:var(--warn)">not in 🧩 Bundles any more</span>')+'</div><div class="mini mono">'+esc(exportName(g,l))+'</div></div></div></td>'+(anyFig?'<td class="num">'+costCell+'</td>':'')+availCell+'<td class="num"><button class="btn sm" data-edit="'+l.id+'" '+(locked?'disabled':'')+'><b class="mono">'+fmt(q)+'</b> ✎</button></td><td style="white-space:normal">'+noteCell+'</td><td class="num"><button class="btn sm ghost" data-rm="'+l.id+'" '+(locked?'disabled':'')+'>✕</button></td></tr>'; }
+    const A=availOf(l.name,l.variation,H); const need=isVar(l.variation)?(mine.v[clean(l.name)+'|'+clean(l.variation)]||0):(mine.p[clean(l.name)]||0); const bad=A.a!=null&&need>A.a; if(bad){ short++; noteCell+='<span class="badge err" title="This game plans '+fmt(need)+' in all its sets">'+fmt(need)+' planned · '+fmt(Math.max(0,A.a))+' available</span> '; }
+    if(A.a==null) noteCell+='<span class="badge warn">not in the warehouse count</span> ';
+    const r=riskOf(l.name,g,availOf(l.name,'',H).a,mine.p[clean(l.name)]||0); if(r){ risky++; noteCell+='<span class="badge warn" title="'+riskText(r,mine.p[clean(l.name)]||0).replace(/"/g,'&quot;')+'">⚠ sells '+r1(r.per)+'/day elsewhere · ~'+fmt(Math.max(0,r.left))+' left by the stream</span> '; }
+    const c=isFig(l.name)?costOf(l.name):null; if(c!=null){ costCell=money(c); costSum+=c*q; } units+=q; const V=vel(l.name);
+    return '<tr'+(bad?' class="bad"':'')+'><td class="name"><div class="row" style="gap:10px;flex-wrap:nowrap">'+img(imgOf(l.name,l.variation)).replace('<img','<img style="width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none"')+'<div><b>'+esc(l.name)+'</b>'+(isVar(l.variation)?' <span class="badge sub" style="background:#231a3a;color:var(--sub)">'+esc(l.variation)+'</span>':'')+'<div class="mini mono">'+esc(exportName(g,l))+'</div></div></div></td>'+(anyFig?'<td class="num">'+costCell+'</td>':'')+
+      '<td class="num" title="'+esc(availTip(A))+'"><b style="color:'+(A.a>0?'var(--ink)':'var(--err)')+'">'+(A.a==null?'—':fmt(A.a))+'</b><div class="mini" style="font-family:var(--body)">'+(V.ex?r1(V.ex)+'/day elsewhere':'no sales elsewhere')+'</div></td><td class="num"><button class="btn sm" data-edit="'+l.id+'" '+(locked?'disabled':'')+'><b class="mono">'+fmt(q)+'</b> ✎</button></td><td style="white-space:normal">'+noteCell+'</td><td class="num"><button class="btn sm ghost" data-rm="'+l.id+'" '+(locked?'disabled':'')+'>✕</button></td></tr>'; });
+  const sug=on&&S&&!locked?suggestions(g):[];
+  $('#app').innerHTML='<div class="topbar"><button class="btn ghost" id="gBack">← Games</button><h1 style="margin:0">🧸 '+esc(g.name)+'</h1>'+mBadge(g)+holdBadge(g)+'<div class="spacer"></div><a class="btn" href="'+WHSS_URL+'" target="_blank" rel="noopener">🎁 WH Surprise Set ↗</a></div>'+
+    '<div class="row" style="margin-bottom:12px"><button class="btn sm" id="gEdit">✎ Name · date · room</button><button class="btn sm '+(g.confirmedAt?'':'primary')+'" id="gConf">'+(g.confirmedAt?'✓ Confirmed '+esc(fmtTime(g.confirmedAt)):'✓ Confirm the list')+'</button><button class="btn sm" id="gExp" '+(g.confirmedAt?'':'disabled title="Confirm the list first"')+'>📤 Export file</button><button class="btn sm" id="gSend" '+(g.confirmedAt?'':'disabled title="Confirm the list first"')+'>'+(st?'📡 In WH Surprise Set · kept up to date':'📡 Add stream')+'</button><div class="spacer"></div>'+(on?'<button class="btn sm warn" id="gRel" title="End the hold by hand — the stream is over or cancelled">🔓 Release hold</button>':'<button class="btn sm" id="gHold" title="Hold the units of this game again">🔒 Hold again</button>')+'<button class="btn sm danger" id="gDel">🗑</button></div>'+
+    (!on?'<div class="note info" style="margin:0 0 12px">The hold of this game has ended'+(g.hold&&g.hold.why?' — '+esc(g.hold.why):'')+' ('+esc(fmtTime(g.hold&&g.hold.at))+(g.hold&&g.hold.by?' · '+esc(g.hold.by):'')+'). Its units are no longer reserved; what was sold is counted as Left to pack.</div>':'')+
+    (g.stream&&!st?'<div class="note" style="margin:0 0 12px;border-left-color:var(--err)">The stream of this game was removed in WH Surprise Set. Press <b>📡 Add stream</b> to send it again.</div>':'')+
+    '<div class="row" style="margin-bottom:10px"><div class="seg" id="gTabs">'+ks.map(k=>{ const rs=roundSt(g,k); return '<button data-sk="'+k+'" class="'+(k===sk?'on':'')+'">'+esc(g.sets[k].label||('Set '+k))+' · '+fmt(linesOf(g.sets[k]).reduce((a,l)=>a+(+l.qty||0),0))+(rs==='live'?' 🔴':rs==='done'?' ✓':'')+'</button>'; }).join('')+'<button id="gMore" title="One more set">＋ add more</button></div>'+(S&&ks.length>1?'<button class="btn sm ghost" id="gClose" '+(locked?'disabled':'')+' title="Remove this set — its units are no longer held">✕ Close '+esc(S.label||('Set '+sk))+'</button>':'')+'</div>'+
+    (locked?'<div class="note" style="margin:0 0 12px">'+esc(S.label)+' is '+(roundSt(g,sk)==='live'?'<b>live</b>':'<b>finished</b>')+' in WH Surprise Set, so it cannot be changed here.</div>':'')+
+    (S&&!locked?'<div class="scanwrap"><div class="scanhead"><span class="mode label">＋ Adding to '+esc(S.label||('Set '+sk))+'</span><span class="mini">from the Warehouse · type a name or scan a barcode — products and 🧩 bundles</span></div><div class="scanrow"><input id="gAdd" placeholder="Product or bundle…" autocomplete="off" spellcheck="false" value="'+esc(addQ)+'"><button class="btn" id="gBun">🧩 Bundles</button></div><div class="sugg hide" id="gSugg"></div></div>':'')+
+    '<div class="tscroll" style="max-height:none;margin-top:0"><table><thead><tr><th>Product · name in the export</th>'+(anyFig?'<th class="num" title="Average cost — shown for Figurine products only">Avg cost</th>':'')+'<th class="num" title="min(Warehouse − damaged − Left to pack, Daily SOH) − held by the other games">Available</th><th class="num">In this set</th><th>Check</th><th></th></tr></thead><tbody>'+(rows.length?rows.join(''):'<tr><td colspan="'+(anyFig?6:5)+'"><div class="empty" style="padding:18px">'+(S?'This set is empty — add products above.':'No sets.')+'</div></td></tr>')+'</tbody></table></div>'+
+    '<div class="row" style="margin-top:10px"><span class="pill">this set <b>'+fmt(units)+'</b> units'+(anyFig&&costSum?' · avg cost <b>'+money(costSum)+'</b>':'')+'</span><span class="pill">whole game <b>'+fmt(totalUnits(g))+'</b> units</span>'+(short?'<span class="badge err">'+short+' line(s) above what is available</span>':'')+(risky?'<span class="badge warn">'+risky+' fast seller(s) may run out</span>':'')+'</div>'+
+    (sug.length?'<div class="card" style="margin-top:16px;padding:14px"><div class="row"><h2 style="margin:0">💡 Could go into a game</h2><span class="mini">'+esc(cfg().types.join(', ')||'any type')+' · '+esc(cfg().brands.join(', ')||'any brand')+' — in the warehouse and hardly selling anywhere (≤ '+r1(cfg().slow)+' a day over '+cfg().days+' days)'+(cfg().maxCost!=null&&cfg().maxCost!==''?' · avg cost up to '+money(cfg().maxCost):'')+'</span><div class="spacer"></div><button class="btn sm ghost" id="gSetg">⚙</button></div><div class="mlist" style="max-height:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">'+
+      sug.map((x,i)=>'<button class="mpick" data-sug="'+i+'">'+img(imgOf(x.name))+'<div><div class="pn">'+esc(x.name)+'</div><div class="pv">'+(x.v?'sells '+r1(x.v)+'/day':'no sales in '+cfg().days+' days')+(x.c!=null&&isFig(x.name)?' · avg cost '+money(x.c):'')+'</div></div><div class="pt" style="font-family:var(--mono);font-weight:700;color:var(--ok)">'+fmt(x.a)+'<div class="mini" style="font-weight:400">available</div></div></button>').join('')+'</div></div>':'');
+  $('#gBack').onclick=()=>{ VIEW={name:'home'}; render(); }; $('#gEdit').onclick=()=>openPlan(gid);
+  $$('#gTabs [data-sk]').forEach(b=>b.onclick=()=>{ VIEW.sk=b.dataset.sk; addQ=''; render(); });
+  $('#gMore').onclick=async()=>{ const k=nextSetKey(g); await mutate(gid,x=>{ x.sets=x.sets||{}; x.sets[k]={label:'Set '+k,at:Date.now()}; }); VIEW.sk=k; render(); };
+  const cl=$('#gClose'); if(cl) cl.onclick=async()=>{ const n=lines.reduce((a,l)=>a+(+l.qty||0),0); if(!confirm('Close '+(S.label||('Set '+sk))+'?\n'+(n?n+' line unit(s) are removed from the game and are no longer held.':'It is empty.'))) return; await mutate(gid,x=>{ delete x.sets[sk]; }); VIEW.sk=''; render(); };
+  const ai=$('#gAdd'); if(ai){ ai.addEventListener('input',()=>{ addQ=ai.value; drawSugg(); }); ai.addEventListener('focus',drawSugg); ai.addEventListener('blur',()=>setTimeout(()=>{ const b=$('#gSugg'); if(b) b.classList.add('hide'); },150)); ai.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); const h=searchHits(addQ); if(h.length===1||(h.length&&INV.bc[bcNorm(addQ)])) pickHit(h[0]); } if(e.key==='Escape'){ addQ=''; ai.value=''; ai.blur(); } }); }
+  const gb=$('#gBun'); if(gb) gb.onclick=()=>pickBundle();
+  $$('[data-edit]').forEach(b=>b.onclick=()=>{ const l=lines.find(x=>x.id===b.dataset.edit); if(l) askQty(l,l.id); });
+  $$('[data-rm]').forEach(b=>b.onclick=async()=>{ const l=lines.find(x=>x.id===b.dataset.rm); if(!l) return; await mutate(gid,x=>{ delete x.sets[sk].lines[l.id]; }); });
+  $$('[data-sug]').forEach(b=>b.onclick=()=>chooseVar(sug[+b.dataset.sug].name)); const sg=$('#gSetg'); if(sg) sg.onclick=openSettings;
+  $('#gConf').onclick=()=>confirmGame(gid); $('#gExp').onclick=()=>exportGame(gid); $('#gSend').onclick=()=>sendStream(gid);
+  const rl=$('#gRel'); if(rl) rl.onclick=async()=>{ if(!confirm('Release the hold of “'+g.name+'”?\n'+fmt(totalUnits(g))+' unit(s) become available again. Do this when the stream is over or cancelled.')) return; await mutate(gid,x=>{ x.hold={off:true,at:Date.now(),by:ME,why:'released by hand'}; }); alog('dd_release',{text:g.name,ref:gid}); toast('Hold released','ok'); };
+  const ha=$('#gHold'); if(ha) ha.onclick=async()=>{ await mutate(gid,x=>{ x.hold=null; }); toast('The units are held again','ok'); };
+  $('#gDel').onclick=async()=>{ if(!confirm('Delete “'+g.name+'”?\nIts hold ends. '+(st?'The stream in WH Surprise Set is NOT deleted — remove it there if it is not needed.':''))) return; try{ await R.child('games/'+gid).remove(); await R.child('hold/'+gid).remove(); }catch(e){ toast('Not deleted: '+(e.code||e.message||e),'err'); return; } delete GAMES[gid]; alog('dd_delete',{text:g.name,ref:gid}); VIEW={name:'home'}; render(); toast('Deleted','ok'); }; }
+function pickBundle(){ const H=heldByOthers(VIEW.gid); const keys=Object.keys(SETS).sort((a,b)=>String(SETS[a].name).localeCompare(String(SETS[b].name)));
+  const d=modal('<h2>🧩 Add a bundle</h2><p class="sub" style="font-size:13px">The bundles of this room — the same list as the Sets of WH Surprise Set.</p><div class="mlist">'+(keys.length?keys.map(k=>{ const s=SETS[k], a=bundleAvail({name:s.name},H); return '<button class="mpick" data-b="'+esc(k)+'"><div style="width:44px;height:44px;border-radius:8px;background:#231a3a;display:grid;place-items:center;font-size:22px">🧩</div><div><div class="pn">'+esc(s.name)+'</div><div class="pv">'+esc(arr(s.items).map(c=>(+c.qty||1)+' × '+c.name).join(' + '))+'</div></div><div class="pt">'+(a==null?'—':fmt(a)+' can be made')+'</div></button>'; }).join(''):'<div class="empty">No bundles yet.</div>')+'</div><div class="row" style="margin-top:14px"><button class="btn" id="pbNew">＋ New bundle</button><div class="spacer"></div><button class="btn ghost" id="pbX">Cancel</button></div>');
+  d.querySelector('#pbX').onclick=closeModal; d.querySelector('#pbNew').onclick=()=>editBundle(null,()=>pickBundle()); d.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>askQty({kind:'set',name:SETS[b.dataset.b].name})); }
+async function confirmGame(gid){ const g=GAMES[gid]; if(!totalUnits(g)){ toast('The game is empty','warn'); return; } const H=heldByOthers(gid), mine=needMaps(unitsOf(g)); const bad=[];
+  Object.keys(mine.p).forEach(ck=>{ const u=unitsOf(g).find(x=>clean(x.n)===ck); const A=availOf(u.n,'',H); if(A.a!=null&&mine.p[ck]>A.a) bad.push(u.n+': '+mine.p[ck]+' planned, '+Math.max(0,A.a)+' available'); });
+  if(bad.length&&!confirm(bad.length+' product(s) are planned above what is available:\n\n'+bad.slice(0,12).join('\n')+(bad.length>12?'\n…':'')+'\n\nConfirm the list anyway?')) return;
+  await mutate(gid,x=>{ x.confirmedAt=Date.now(); x.confirmedBy=ME; }); alog('dd_confirm',{text:g.name,ref:gid}); toast('✓ The list is confirmed — export the file'+(g.market==='us'?' and add the stream':''),'ok',4000); }
+function exportGame(gid){ const g=GAMES[gid]; if(!g||!g.confirmedAt) return; const wb=XLSX.utils.book_new(); let n=0;
+  setKeys(g).forEach(sk=>{ const S=g.sets[sk]; const rows=[['Product Name','Quantity']]; linesOf(S).filter(l=>(+l.qty||0)>0).forEach(l=>{ rows.push([exportName(g,l),+l.qty]); n++; }); const ws=XLSX.utils.aoa_to_sheet(rows); ws['!cols']=[{wch:64},{wch:10}]; XLSX.utils.book_append_sheet(wb,ws,String(S.label||('Set '+sk)).slice(0,31)); });
+  if(!n){ toast('Nothing to export','warn'); return; } XLSX.writeFile(wb,g.name.replace(/[\\/:*?"<>|]/g,'-')+'.xlsx'); R.child('games/'+gid+'/exportedAt').set(Date.now()).catch(()=>{}); alog('dd_export',{text:g.name,ref:gid}); toast('⬇ '+n+' line(s) · names end with _'+(g.market==='cn'?'cn':'us'),'ok',3200); }
+
+/* ---------------- bundles ---------------- */
+function renderBundles(){ const keys=Object.keys(SETS).sort((a,b)=>String(SETS[a].name).localeCompare(String(SETS[b].name))); const H=heldByOthers(null);
+  $('#app').innerHTML='<div class="topbar"><button class="btn ghost" id="bBack">← Games</button><h1 style="margin:0">🧩 Bundles</h1><div class="spacer"></div><a class="btn" href="'+WHSS_URL+'" target="_blank" rel="noopener">🎁 WH Surprise Set ↗</a><button class="btn primary" id="bNew">＋ New bundle</button></div>'+
+    '<p class="sub" style="font-size:13.5px;margin:0 0 12px">A bundle is set up once: its name and what is inside. In a game the whole bundle is added under its own name (<span class="mono">s-prime 3 pack_us</span>). These bundles are <b>the Sets of WH Surprise Set</b> — one list: a bundle made here appears there, and a set made there appears here. They are separate from the 🧩 Bundles of the other rooms.</p>'+
+    (keys.length?'<div class="tscroll" style="max-height:none"><table><thead><tr><th>Bundle</th><th>Inside</th><th class="num">Can be made now</th><th>Barcode</th><th></th></tr></thead><tbody>'+keys.map(k=>{ const s=SETS[k], a=bundleAvail({name:s.name},H); return '<tr><td><b>'+esc(s.name)+'</b><div class="mini">tag: '+esc(s.tag||'')+'</div></td><td style="white-space:normal">'+esc(arr(s.items).map(c=>(+c.qty||1)+' × '+c.name).join(' + '))+'</td><td class="num"><b>'+(a==null?'—':fmt(a))+'</b></td><td class="mono mini">'+esc(s.bc||'')+'</td><td class="num"><button class="btn sm" data-eb="'+esc(k)+'">✎ Edit</button></td></tr>'; }).join('')+'</tbody></table></div>':'<div class="empty">No bundles yet. Press <b>＋ New bundle</b>.</div>');
+  $('#bBack').onclick=()=>{ VIEW={name:'home'}; render(); }; $('#bNew').onclick=()=>editBundle(null,render); $$('[data-eb]').forEach(b=>b.onclick=()=>editBundle(b.dataset.eb,render)); }
+function editBundle(key,after){ const cur=key?SETS[key]:null; let items=cur?arr(cur.items).map(x=>({name:x.name,qty:+x.qty||1})):[]; let q='';
+  const d=modal('<h2>🧩 '+(cur?'Bundle':'New bundle')+'</h2><div class="fld"><label>Name — as it goes into the game and the export</label><input id="ebN" class="tinput" style="font-family:var(--body)" value="'+esc(cur?cur.name:'')+'" '+(cur?'disabled':'')+' placeholder="prime 3 pack" autocomplete="off"></div>'+
+    '<div class="fld"><label>Tag shown on its items in WH Surprise Set</label><input id="ebT" class="tinput" style="font-family:var(--body)" value="'+esc(cur?cur.tag||'':'')+'" placeholder="made from the name when left empty"></div>'+
+    '<div class="fld"><label>Products in one bundle</label><div id="ebL"></div><div style="position:relative;margin-top:8px"><input id="ebQ" class="tinput" style="width:100%" placeholder="＋ Add a product — type a name or scan" autocomplete="off"><div class="sugg hide" id="ebS"></div></div></div>'+
+    '<div class="row" style="margin-top:18px">'+(cur?'<button class="btn danger" id="ebDel">Delete bundle</button>':'')+'<div class="spacer"></div><button class="btn ghost" id="ebX">Cancel</button><button class="btn primary" id="ebOk">Save bundle</button></div>'); d.dataset.keep='1';
+  const L=d.querySelector('#ebL'), Q=d.querySelector('#ebQ'), SG=d.querySelector('#ebS');
+  const draw=()=>{ L.innerHTML=items.length?'<table><tbody>'+items.map((x,i)=>'<tr><td style="width:44px">'+img(imgOf(x.name)).replace('<img','<img style="width:40px;height:40px;border-radius:8px;object-fit:cover"')+'</td><td style="white-space:normal">'+esc(x.name)+(invOf(x.name)?'':' <span class="badge err">not in inventory</span>')+'</td><td class="num"><input class="qi" data-i="'+i+'" type="number" min="1" value="'+x.qty+'"></td><td class="num"><button class="btn sm danger" data-rm="'+i+'">✕</button></td></tr>').join('')+'</tbody></table>':'<div class="mini">No products yet.</div>';
+    L.querySelectorAll('input.qi').forEach(e=>e.onchange=()=>{ items[+e.dataset.i].qty=Math.max(1,int(e.value)||1); }); L.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{ items.splice(+b.dataset.rm,1); draw(); }); }; draw();
+  const sug=()=>{ const hits=searchHits(q).filter(h=>h.kind==='item'); SG.classList.toggle('hide',!hits.length); SG.innerHTML=hits.map((h,i)=>'<button class="mpick" data-h="'+i+'">'+img(imgOf(h.name))+'<div><div class="pn">'+esc(h.name)+'</div></div><div></div></button>').join(''); SG.querySelectorAll('[data-h]').forEach(b=>b.onmousedown=e=>{ e.preventDefault(); const n=hits[+b.dataset.h].name; const ex=items.find(x=>norm(x.name)===norm(n)); if(ex) ex.qty++; else items.push({name:n,qty:1}); q=''; Q.value=''; SG.classList.add('hide'); draw(); }); };
+  Q.addEventListener('input',()=>{ q=Q.value; sug(); }); Q.addEventListener('blur',()=>setTimeout(()=>SG.classList.add('hide'),150));
+  const done=()=>{ closeModal(); if(after) after(); };
+  d.querySelector('#ebX').onclick=done; const del=d.querySelector('#ebDel'); if(del) del.onclick=async()=>{ const used=Object.values(GAMES).filter(g=>holdOn(g)&&setKeys(g).some(sk=>linesOf(g.sets[sk]).some(l=>l.kind==='set'&&setKey(l.name)===key))).map(g=>g.name);
+    if(!confirm('Delete the bundle “'+cur.name+'”? It also disappears from the Sets of WH Surprise Set.'+(used.length?'\n\nIt is used in: '+used.join(', ')+' — those games keep what was inside.':''))) return; delete SETS[key]; await WR.child('sets/'+key).remove(); toast('Bundle deleted','ok'); done(); };
+  d.querySelector('#ebOk').onclick=async()=>{ const name=cur?cur.name:cleanName(d.querySelector('#ebN').value); if(!name){ toast('Type a name','warn'); return; } if(!items.length){ toast('Add at least one product','warn'); return; }
+    if(!cur&&SETS[setKey(name)]){ toast('A bundle with this name already exists','warn'); return; } if(!cur&&invOf(name)&&!confirm('“'+name+'” is also the name of a product. Use it for a bundle anyway?')) return;
+    try{ await saveSet(name,d.querySelector('#ebT').value,items,cur&&cur.bc); }catch(e){ toast('Not saved: '+(e.code||e.message||e),'err',6000); return; }
+    for(const gid of Object.keys(GAMES)){ const g=GAMES[gid]; if(holdOn(g)&&setKeys(g).some(sk=>linesOf(g.sets[sk]).some(l=>l.kind==='set'&&setKey(l.name)===setKey(name)))){ await publishHold(gid); await syncStream(gid); } }   /* games that use it hold the new contents */
+    toast('Bundle saved','ok'); done(); }; setTimeout(()=>(cur?Q:d.querySelector('#ebN')).focus(),50); }
+
+/* ---------------- ⚙ suggestions · 🔒 reserved ---------------- */
+function openSettings(){ const S=cfg(); const types=[...new Set(INV.names.map(k=>INV.items[k].type).filter(Boolean))].sort(), brands=[...new Set(INV.names.map(k=>INV.items[k].brand).filter(Boolean))].sort(); const st=new Set(S.types.map(norm)), sb=new Set(S.brands.map(norm));
+  const chips=(list,set,a)=>list.map(x=>'<button class="chip'+(set.has(norm(x))?' on':'')+'" data-'+a+'="'+esc(x)+'">'+(set.has(norm(x))?'☑':'☐')+' '+esc(x)+'</button>').join('')||'<span class="mini">the inventory sheet has none</span>';
+  const d=modal('<h2>⚙ Suggestions</h2><p class="sub" style="font-size:13px">Which products the room may offer for a game: the ones that are in the warehouse and hardly sell anywhere. The warnings about fast sellers do not depend on these settings.</p>'+
+    '<div class="fld"><label>Product types</label><div class="row" id="stT" style="gap:6px">'+chips(types,st,'t')+'</div></div><div class="fld"><label>Brands</label><div class="row" id="stB" style="gap:6px;max-height:180px;overflow:auto">'+chips(brands,sb,'b')+'</div></div>'+
+    '<div class="row" style="gap:14px;align-items:flex-end"><div class="fld" style="flex:1"><label>Avg cost up to, $ (empty = no limit)</label><input id="stC" class="tinput" type="number" min="0" step="0.01" value="'+(S.maxCost==null?'':esc(S.maxCost))+'"></div><div class="fld" style="flex:1"><label>Look at the sales of the last … days</label><input id="stD" class="tinput" type="number" min="3" max="28" value="'+esc(S.days)+'"></div></div>'+
+    '<div class="row" style="gap:14px;align-items:flex-end"><div class="fld" style="flex:1"><label>“Hardly sells” = up to … units a day</label><input id="stS" class="tinput" type="number" min="0" step="0.1" value="'+esc(S.slow)+'"></div><div class="fld" style="flex:1"><label>At least … available</label><input id="stM" class="tinput" type="number" min="1" value="'+esc(S.minAvail)+'"></div></div>'+
+    '<div class="row" style="margin-top:16px"><div class="spacer"></div><button class="btn ghost" id="stX">Cancel</button><button class="btn primary" id="stOk">Save</button></div>',true); d.dataset.keep='1';
+  d.querySelectorAll('[data-t],[data-b]').forEach(b=>b.onclick=()=>{ const set=b.dataset.t!=null?st:sb, v=norm(b.dataset.t!=null?b.dataset.t:b.dataset.b); if(set.has(v)) set.delete(v); else set.add(v); b.classList.toggle('on',set.has(v)); b.firstChild.textContent=(set.has(v)?'☑':'☐')+' '; });
+  d.querySelector('#stX').onclick=closeModal; d.querySelector('#stOk').onclick=async()=>{ const c=d.querySelector('#stC').value.trim(); const rec={types:types.filter(x=>st.has(norm(x))),brands:brands.filter(x=>sb.has(norm(x))),typesSet:true,brandsSet:true,maxCost:c===''?null:Math.max(0,parseFloat(c)||0),days:Math.min(28,Math.max(3,int(d.querySelector('#stD').value)||14)),slow:Math.max(0,parseFloat(d.querySelector('#stS').value)||0),minAvail:Math.max(1,int(d.querySelector('#stM').value)||1),by:ME,at:Date.now()};
+    try{ await R.child('settings').set(rec); SETTINGS=rec; _vel={}; }catch(e){ toast('Not saved: '+(e.code||e.message||e),'err',6000); return; } closeModal(); toast('Saved','ok'); render(); }; }
+function openReserved(){ const rows={}; Object.keys(GAMES).forEach(id=>{ const g=GAMES[id]; if(!holdOn(g)) return; unitsOf(g).forEach(x=>{ const k=clean(x.n)+'|'+clean(x.v); const e=rows[k]||(rows[k]={n:x.n,v:x.v,q:0,by:{}}); e.q+=x.q; e.by[id]=(e.by[id]||0)+x.q; }); });
+  const H0={p:{},v:{}}; const list=Object.values(rows).sort((a,b)=>a.n.localeCompare(b.n)||a.v.localeCompare(b.v)); const P=packNow();
+  const d=modal('<h2>🔒 Reserved for the games of this room</h2><p class="sub" style="font-size:13px">The units stay on the warehouse shelves. They are taken off the available number here and show as reserved in the Guidebook, Inventory and the other pages of the main system.</p>'+
+    (list.length?'<div class="tscroll" style="max-height:60vh"><table><thead><tr><th>Product</th><th class="num">Held</th><th>By</th><th class="num" title="Orders not packed yet">Left to pack</th><th class="num" title="After every hold and Left to pack">Still available</th></tr></thead><tbody>'+list.map(r=>{ const A=availOf(r.n,r.v,heldByOthers(null)); return '<tr><td style="white-space:normal"><b>'+esc(r.n)+'</b>'+(r.v?' <span class="badge muted">'+esc(r.v)+'</span>':'')+'</td><td class="num"><b>'+fmt(r.q)+'</b></td><td style="white-space:normal" class="mini">'+Object.keys(r.by).map(id=>esc(GAMES[id].name)+' · <b>'+fmt(r.by[id])+'</b>').join('<br>')+'</td><td class="num">'+fmt(r.v?(P.v[clean(r.n)+'|'+clean(r.v)]||0):(P.p[clean(r.n)]||0))+'</td><td class="num"><b style="color:'+(A.a<0?'var(--err)':'var(--ink)')+'">'+(A.a==null?'—':fmt(A.a))+'</b></td></tr>'; }).join('')+'</tbody></table></div>':'<div class="empty">Nothing is held now.</div>')+
+    '<div class="row" style="margin-top:14px"><div class="spacer"></div><button class="btn" id="rsX">Close</button></div>',true); d.querySelector('#rsX').onclick=closeModal; }
+
+/* ---------------- boot ---------------- */
+function start(u){ ME=u.name||u.email||''; ROLE=u.role||''; $('#meName').textContent=ME+' · '+(u.roleLabel||ROLE);
+  if(ROLE==='streamer'){ $('#appHeader').classList.remove('hide'); $('#appMain').classList.remove('hide'); $('#app').innerHTML='<div class="empty">This room is for the team that prepares the streams. <a href="'+CPH_URL+'">← CPH Inventory</a></div>'; return; }
+  DB=CPAuth.db; WR=DB.ref((CPAuth.ROOT||'packstation')+'/whSurprise'); R=WR.child('dd'); $('#appHeader').classList.remove('hide'); $('#appMain').classList.remove('hide');
+  DB.ref('.info/connected').on('value',s=>{ $('#dbPill').classList.toggle('on',!!s.val()); $('#dbTxt').textContent=s.val()?'live':'reconnecting…'; });
+  const bad=w=>e=>{ console.warn(w,e); toast(w+' could not be read: '+(e.code||e.message||e)+' — the database rules may need the new room','err',9000); };
+  R.child('games').on('value',s=>{ GAMES=s.val()||{}; render(); },bad('The games')); R.child('settings').on('value',s=>{ SETTINGS=s.val()||{}; _vel={}; render(); },()=>{});
+  WR.child('sets').on('value',s=>{ SETS=s.val()||{}; render(); },bad('The bundles')); WR.child('streams').limitToLast(80).on('value',s=>{ STREAMS=s.val()||{}; render(); },()=>{});
+  const root=CPAuth.ROOT||'packstation'; DB.ref(root+'/stockCount/base').on('value',s=>{ WH_BASE=s.val()||null; rebuildWH(); },bad('The warehouse count')); DB.ref(root+'/stockCount/counts').on('value',s=>{ WH_RAW=s.val()||{}; rebuildWH(); },()=>{});
+  if(window.CPReserve) CPReserve.init({db:DB,root,me:ME,onChange:render}); else toast('reserve.js was not loaded — Left to pack is not taken off','warn',8000);
+  loadInventory(false).then(render).catch(e=>toast('The inventory sheet could not be read: '+(e.message||e),'err',8000)); refreshSOH(false); loadCost(); setInterval(()=>{ if(!document.hidden) refreshSOH(false); },20*60*1000);
+  $('#reloadBtn').onclick=async()=>{ toast('Reading the sources again…','info',1500); await Promise.all([loadInventory(true).catch(()=>{}),refreshSOH(true),loadCost(),window.CPReserve?CPReserve.refresh():null]); render(); toast('Sources are fresh','ok'); };
+  render(); }
+(function boot(){ $('#buildTag').textContent='v'+BUILD; const lg=$('#logoHeader'); lg.src=LOGO_URL; lg.onload=()=>{ lg.classList.remove('hide'); $('#dotHeader').classList.add('hide'); }; CPAuth.init({app:'inventory',header:'#hdrUser',onReady:start}); })();
+</script>
+</body>
+</html>
